@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backlog Viewer ✨</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+    <style>
+        :root {
+            --bg: #08090d; --bg-elevated: #0e1017; --surface: #13151f;
+            --border: #23273a; --primary: #bb86fc; --accent: #00d2ff;
+            --success: #2ecc71; --danger: #ff5c6c; --warning: #f5b942;
+            --text: #e8eaf2; --text-muted: #8b92a8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(187,134,252,0.18), transparent 36%),
+                radial-gradient(circle at 88% 8%, rgba(0,210,255,0.15), transparent 32%);
+            color: var(--text);
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 20px 18px 50px;
+        }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
+        .top-bar h1 { margin: 0; font-size: 1.8rem; background: linear-gradient(120deg, var(--accent), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card { background: var(--surface); padding: 20px; border-radius: 14px; margin-bottom: 18px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .stat-box { background: var(--bg-elevated); padding: 14px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+        .stat-title { color: var(--text-muted); font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+        .stat-value { font-size: 1.4rem; font-weight: 800; }
+        .progress-container { background: var(--bg-elevated); border-radius: 999px; height: 18px; width: 100%; margin: 10px 0; overflow: hidden; border: 1px solid var(--border); }
+        .progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent), var(--success)); height: 100%; width: 0%; transition: width 0.8s ease; }
+        .main-layout { display: grid; grid-template-columns: 1.85fr 1fr; gap: 18px; align-items: start; }
+        @media(max-width: 820px) { .main-layout { grid-template-columns: 1fr; } }
+        .subject-block { margin-bottom: 18px; background: var(--bg-elevated); padding: 15px; border-radius: 12px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
+        .subject-header { font-weight: 700; font-size: 1.08rem; margin-bottom: 10px; }
+        .chapter-row { background: var(--surface); padding: 13px; margin: 8px 0 0; border-radius: 10px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .chapter-row.active-hub { border-left: 4px solid var(--accent); box-shadow: 0 0 12px rgba(0,210,255,0.12); }
+        .data-segment-container { display: flex; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); flex: 1; min-width: 250px; }
+        .data-segment { flex: 1; padding: 8px 6px; text-align: center; border-right: 1px solid var(--border); }
+        .data-segment:last-child { border-right: none; }
+        .seg-title { font-size: 0.72rem; color: var(--text-muted); font-weight: 800; letter-spacing: 1px; margin-bottom: 4px; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; font-family: ui-monospace, monospace; }
+        .badge-danger { color: var(--danger); background: rgba(255,92,108,0.12); }
+        .badge-success { color: var(--success); background: rgba(46,204,113,0.12); }
+        .badge-warning { color: var(--warning); background: rgba(245,185,66,0.12); }
+        .daily-task { background: var(--bg-elevated); padding: 11px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--border); display: flex; justify-content: space-between; font-size: 0.86rem; flex-wrap: wrap; gap: 6px; }
+        .daily-task.completed { border-left-color: var(--success); opacity: 0.7; }
+        .btn { background: var(--accent); color: #04131a; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.86rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+        input { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 0.88rem; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <h1>Backlog Viewer ✨</h1>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="last-sync-time" style="font-size:0.84rem; color:var(--text-muted);">Ready</span>
+            <button class="btn" onclick="fetchData()">🔄 Refresh</button>
+            <a class="btn btn-ghost" href="BacklogKiller.html">✏️ Open Editor</a>
+        </div>
+    </div>
+
+    <div id="config-card" class="card">
+        <h3 style="margin:0 0 8px; color:var(--accent);">Connect a Cloud Bin</h3>
+        <p style="margin:0 0 12px; font-size:0.85rem; color:var(--text-muted);">
+            Enter your JSONBin.io Bin ID and Read-Only Access Key (or pass <code>?bin=...&amp;key=...</code> in the URL), or load your local browser data.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="v-bin-id" placeholder="Bin ID" style="flex:1; min-width:160px;">
+            <input type="password" id="v-api-key" placeholder="Read-Only Access Key / Master Key" style="flex:1; min-width:180px;">
+            <button class="btn" onclick="fetchData()">☁️ Load Cloud</button>
+            <button class="btn btn-ghost" onclick="loadLocalFallback()">💻 Load Local</button>
+        </div>
+    </div>
+
+    <div class="card" style="border-color: rgba(0,210,255,0.35);">
+        <h2 style="text-align:center; margin-top:0; color:var(--primary);">📊 Global Clearance Status</h2>
+        <div class="progress-container"><div id="v-progress" class="progress-bar"></div></div>
+        <p style="text-align:center; margin:4px 0 16px;">Syllabus Clearance: <span id="v-pct" style="font-weight:900; color:var(--success); font-size:1.15rem;">0%</span></p>
+        <div class="grid-3">
+            <div class="stat-box">
+                <div class="stat-title">Total Active Backlog</div>
+                <div class="stat-value" id="v-backlog-count" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">—</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Items left to clear</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Est. Workload</div>
+                <div class="stat-value" id="v-time" style="color:var(--accent); font-family:monospace;">0h</div>
+                <div id="v-pace-sub" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;"></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Expected Clearance Date</div>
+                <div class="stat-value" id="v-date" style="color:var(--success);">—</div>
+                <div id="v-weeks" style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">0 Weeks</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div>
+            <h3 style="margin:0 0 12px; color:var(--primary);">📚 Pending Subject Architecture</h3>
+            <div id="v-subjects-container"></div>
+        </div>
+        <div>
+            <div class="card" style="padding:15px;">
+                <h3 style="margin:0 0 12px; font-size:1.02rem; color:var(--primary);">📅 Live Queue</h3>
+                <div id="v-daily-container"></div>
+            </div>
+            <div class="card" style="padding:15px;">
+                <h3 style="margin:0 0 12px; font-size:1.02rem; color:var(--primary);">📜 Recent Logs</h3>
+                <div id="v-logs-container" style="max-height:260px; overflow-y:auto; font-size:0.84rem; color:var(--text-muted);"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function esc(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        async function fetchData() {
+            const binId = document.getElementById('v-bin-id').value.trim();
+            const key = document.getElementById('v-api-key').value.trim();
+            if (!binId || !key) {
+                loadLocalFallback();
+                return;
+            }
+            document.getElementById('last-sync-time').textContent = 'Syncing...';
+            try {
+                let res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+                    headers: { 'X-Access-Key': key }
+                });
+                if (!res.ok) {
+                    res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+                        headers: { 'X-Master-Key': key }
+                    });
+                }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (data.record && data.record.subjects) {
+                    renderViewer(data.record);
+                    document.getElementById('last-sync-time').textContent = 'Last Sync: ' + new Date().toLocaleTimeString();
+                }
+            } catch (e) {
+                document.getElementById('last-sync-time').textContent = 'Sync failed';
+                alert('Failed to sync from JSONBin. Check Bin ID and Key.');
+            }
+        }
+
+        function loadLocalFallback() {
+            const keys = ['backlogKillerV12', 'backlogKillerV11', 'backlogKillerV10', 'backlogKillerV9', 'backlogKillerV8'];
+            for (const k of keys) {
+                const raw = localStorage.getItem(k);
+                if (raw) {
+                    try {
+                        renderViewer(JSON.parse(raw));
+                        document.getElementById('last-sync-time').textContent = 'Loaded Local Data';
+                        return;
+                    } catch (_) {}
+                }
+            }
+            document.getElementById('v-subjects-container').innerHTML = '<div class="card">No cloud or local data found yet. Open the Editor to start!</div>';
+        }
+
+        function renderViewer(appData) {
+            const s = {
+                targetPace: 68.5, paceMode: 'net', lecHours: 2.0, playbackSpeed: 1.0,
+                dppHours: 0.5, defaultHwHours: 1.0, incomingLecPerWk: 18, incomingDppPerWk: 4, incomingHwPerWk: 18,
+                ...(appData.settings || {})
+            };
+            const effLec = s.lecHours / (s.playbackSpeed || 1);
+            let totalItems = 0, doneItems = 0, bLec = 0, bDpp = 0, bHw = 0, hwTime = 0, dtHwTime = 0;
+
+            const subBox = document.getElementById('v-subjects-container');
+            subBox.innerHTML = '';
+            const activeSubs = Object.keys(appData.subjects || {}).filter(k => appData.subjects[k].active);
+
+            activeSubs.forEach(subName => {
+                const sub = appData.subjects[subName];
+                let rows = '';
+                (sub.chapters || []).forEach((ch, idx) => {
+                    const tH = ch.totalHw ?? ch.totalLec ?? 0;
+                    const dH = ch.doneHw ?? ch.doneLec ?? 0;
+                    totalItems += (ch.totalLec + ch.totalDpp + tH);
+                    doneItems += (ch.doneLec + ch.doneDpp + dH);
+                    const lB = Math.max(0, ch.totalLec - ch.doneLec);
+                    const dB = Math.max(0, ch.totalDpp - ch.doneDpp);
+                    const hB = Math.max(0, tH - dH);
+                    bLec += lB; bDpp += dB; bHw += hB;
+                    if (hB > 0) hwTime += hB * (sub.hwHours ?? (subName.toLowerCase().includes('phys') && !subName.toLowerCase().includes('chem') ? 0.5 : s.defaultHwHours));
+                    if (lB === 0 && dB === 0 && hB === 0) return;
+
+                    const isHub = appData.activeQuickHub && appData.activeQuickHub[subName] === idx;
+                    const num = ch.chNum || String(idx + 1).padStart(2, '0');
+                    rows += `
+                        <div class="chapter-row ${isHub ? 'active-hub' : ''}">
+                            <div style="font-weight:700; flex:1; min-width:150px;">
+                                ${isHub ? '<span style="font-size:0.7rem; background:var(--accent); color:#04131a; padding:2px 7px; border-radius:999px; font-weight:800; display:inline-block; margin-bottom:4px;">⚡ ACTIVE</span><br>' : ''}
+                                CH-${esc(num)}: ${esc(ch.name)}
+                            </div>
+                            <div class="data-segment-container">
+                                <div class="data-segment"><div class="seg-title">LEC</div><span class="badge ${lB>0?'badge-danger':'badge-success'}">${lB>0?lB+' Left':'Done'} (${ch.doneLec}/${ch.totalLec})</span></div>
+                                <div class="data-segment"><div class="seg-title">DPP</div><span class="badge ${dB>0?'badge-warning':'badge-success'}">${dB>0?dB+' Left':'Done'} (${ch.doneDpp}/${ch.totalDpp})</span></div>
+                                <div class="data-segment"><div class="seg-title">HW</div><span class="badge ${hB>0?'badge-warning':'badge-success'}">${hB>0?hB+' Left':'Done'} (${dH}/${tH})</span></div>
+                            </div>
+                        </div>`;
+                });
+                if (rows) {
+                    subBox.innerHTML += `<div class="subject-block" style="border-left-color:${esc(sub.color || 'var(--primary)')};"><div class="subject-header">${esc(subName)}</div>${rows}</div>`;
+                }
+            });
+
+            if (!subBox.innerHTML) subBox.innerHTML = '<div class="card" style="text-align:center; color:var(--success);">All chapters are 100% complete! 🎉</div>';
+
+            const dBox = document.getElementById('v-daily-container');
+            dBox.innerHTML = '';
+            (appData.dailyTasks || []).forEach(t => {
+                if (!t.linkedSub) {
+                    totalItems += 3;
+                    if (t.lec) doneItems++; else bLec++;
+                    if (t.dpp) doneItems++; else bDpp++;
+                    if (t.hw) doneItems++; else { bHw++; dtHwTime += s.defaultHwHours; }
+                }
+                const done = t.lec && t.dpp && t.hw;
+                dBox.innerHTML += `<div class="daily-task ${done?'completed':''}"><span><b>${esc(t.subject)}</b>: ${esc(t.chapter)}</span><span>${t.lec?'✅':'❌'} Lec ${t.dpp?'✅':'❌'} DPP ${t.hw?'✅':'❌'} HW</span></div>`;
+            });
+            if (!dBox.innerHTML) dBox.innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">No active tasks.</span>';
+
+            const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+            document.getElementById('v-pct').textContent = pct + '%';
+            document.getElementById('v-progress').style.width = pct + '%';
+            document.getElementById('v-backlog-count').innerHTML = `
+                <span><span style="color:var(--danger);">${bLec}</span> <small>Lec</small></span>
+                <span><span style="color:var(--accent);">${bDpp}</span> <small>DPP</small></span>
+                <span><span style="color:var(--warning);">${bHw}</span> <small>HW</small></span>`;
+
+            const totalHrs = (bLec * effLec) + (bDpp * s.dppHours) + hwTime + dtHwTime;
+            document.getElementById('v-time').textContent = totalHrs.toFixed(1) + 'h';
+            document.getElementById('v-pace-sub').textContent = `Target Pace: ${s.targetPace} hrs/wk`;
+
+            let inHrs = 0;
+            if (s.paceMode === 'net') {
+                const subCnt = activeSubs.length || 1;
+                let inHw = 0;
+                activeSubs.forEach(n => { inHw += (s.incomingHwPerWk / subCnt) * (appData.subjects[n].hwHours ?? s.defaultHwHours); });
+                inHrs = (s.incomingLecPerWk * effLec) + (s.incomingDppPerWk * s.dppHours) + inHw;
+            }
+            const net = (Number(s.targetPace) || 68.5) - inHrs;
+            const dateEl = document.getElementById('v-date');
+            const weeksEl = document.getElementById('v-weeks');
+            if (totalHrs <= 0) {
+                dateEl.textContent = 'All Clean! 🎉';
+                weeksEl.textContent = '0 Weeks';
+            } else if (net <= 0) {
+                dateEl.textContent = 'Falling Behind ⚠️';
+                dateEl.style.color = 'var(--danger)';
+                weeksEl.textContent = '∞';
+            } else {
+                const wks = totalHrs / net;
+                const d = new Date();
+                d.setDate(d.getDate() + Math.ceil(wks * 7));
+                dateEl.textContent = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                dateEl.style.color = 'var(--success)';
+                weeksEl.textContent = `${wks.toFixed(1)} Weeks`;
+            }
+
+            const logs = appData.logs || [];
+            document.getElementById('v-logs-container').innerHTML = logs.length
+                ? logs.slice(0, 20).map(l => `<div style="margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:6px;"><div style="color:var(--text);">${esc(l.text)}</div><div style="font-size:0.75rem; opacity:0.7;">${esc(l.date)}</div></div>`).join('')
+                : 'No logs available.';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const p = new URLSearchParams(location.search);
+            const bin = p.get('bin') || localStorage.getItem('bk_cloud_bin') || '';
+            const key = p.get('key') || localStorage.getItem('bk_cloud_api') || '';
+            document.getElementById('v-bin-id').value = bin;
+            document.getElementById('v-api-key').value = key;
+            if (bin && key) {
+                document.getElementById('config-card').classList.add('hidden');
+                fetchData();
+            } else {
+                loadLocalFallback();
+            }
+        });
+    </script>
+</body>
+</html>

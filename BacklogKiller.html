@@ -4,292 +4,1060 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Backlog Killer ⚔️</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
     <style>
         :root {
-            --bg: #09090b; --surface: #121217; --primary: #bb86fc;
-            --text: #e2e2e9; --danger: #ff5555; --success: #2ecc71; --accent: #00d2ff;
-            --warning: #f1c40f;
+            --bg: #08090d;
+            --bg-elevated: #0e1017;
+            --surface: #13151f;
+            --surface-2: #191c29;
+            --border: #23273a;
+            --border-hover: #363d59;
+            --primary: #bb86fc;
+            --primary-glow: rgba(187, 134, 252, 0.22);
+            --accent: #00d2ff;
+            --accent-glow: rgba(0, 210, 255, 0.18);
+            --success: #2ecc71;
+            --danger: #ff5c6c;
+            --warning: #f5b942;
+            --text: #e8eaf2;
+            --text-muted: #8b92a8;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg); color: var(--text); max-width: 1100px; margin: 0 auto; padding: 20px; }
-        h1, h2, h3, h4 { color: var(--primary); margin-top: 0; font-weight: 600; letter-spacing: 0.5px; }
-        h2 { font-size: 1.35em; margin-bottom: 15px; }
-        h3 { font-size: 1.15em; }
-        h4 { font-size: 1em; }
-        
-        .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1f1f2e; padding-bottom: 15px; margin-bottom: 25px; }
-        .top-bar h1 { border: none; margin: 0; padding: 0; font-size: 2em; text-shadow: 0 0 10px rgba(187, 134, 252, 0.2); }
-        
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        @media(max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-        .card { background: var(--surface); padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); border: 1px solid #1f1f2e; transition: all 0.3s ease; }
-        .card:hover { border-color: #2d2d44; }
-        
-        .progress-container { background: #1a1a24; border-radius: 10px; height: 24px; width: 100%; margin: 12px 0; overflow: hidden; border: 1px solid #2d2d44; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
-        .progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent), var(--success)); height: 100%; width: 0%; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 10px rgba(46, 204, 113, 0.4); }
-        
-        .pace-dropdown { background: #1a1a26; color: var(--accent); border: 1px solid #2d2d44; padding: 8px; border-radius: 6px; font-weight: bold; outline: none; cursor: pointer; width: 100%; font-size: 0.95em; transition: 0.2s; }
-        .pace-dropdown:hover { border-color: var(--accent); }
 
-        .quick-subject-card { background: linear-gradient(145deg, #12121c 0%, #171724 100%); padding: 18px; border-radius: 12px; border-left: 4px solid var(--accent); margin-bottom: 12px; border: 1px solid #1f1f2e; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
-        .quick-subject-card:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,210,255,0.15); transform: translateY(-2px); }
-        .quick-subject-title { font-weight: 700; font-size: 1.2em; color: #fff; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; letter-spacing: 0.5px; }
-        
-        .multi-subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 15px; }
-        .chapter-selector { width: 100%; background: #0f0f16; color: var(--accent); border: 1px solid #2d2d44; padding: 10px; border-radius: 6px; font-size: 0.95em; cursor: pointer; margin-bottom: 15px; font-weight: 600; transition: all 0.2s; }
-        .chapter-selector:hover { border-color: var(--accent); background: #14141e; }
-        .chapter-selector:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 10px rgba(187, 134, 252, 0.2); }
-        
-        /* Premium Data Segment Dividers */
-        .data-segment-container { display: flex; background: #09090c; border-radius: 8px; border: 1px solid #222235; overflow: hidden; margin-bottom: 12px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); }
-        .data-segment { flex: 1; padding: 12px 8px; text-align: center; border-right: 2px solid #1f1f2e; display: flex; flex-direction: column; justify-content: center; }
+        [data-theme="amoled"] {
+            --bg: #000000;
+            --bg-elevated: #060608;
+            --surface: #0b0b0f;
+            --surface-2: #12121a;
+            --border: #1e1e2a;
+            --border-hover: #323247;
+        }
+
+        [data-theme="emerald"] {
+            --primary: #34d399;
+            --primary-glow: rgba(52, 211, 153, 0.22);
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.18);
+        }
+
+        [data-theme="sunset"] {
+            --bg: #0d090b;
+            --bg-elevated: #140e12;
+            --surface: #1a1217;
+            --surface-2: #241920;
+            --border: #33222c;
+            --border-hover: #4d3342;
+            --primary: #fb7185;
+            --primary-glow: rgba(251, 113, 133, 0.22);
+            --accent: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.18);
+        }
+
+        [data-theme="light"] {
+            --bg: #f3f5fa;
+            --bg-elevated: #ffffff;
+            --surface: #ffffff;
+            --surface-2: #f1f4f9;
+            --border: #dce2ee;
+            --border-hover: #b8c2d8;
+            --primary: #6d28d9;
+            --primary-glow: rgba(109, 40, 217, 0.14);
+            --accent: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.14);
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --text: #111827;
+            --text-muted: #5b6478;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(circle at 12% 0%, var(--primary-glow), transparent 36%),
+                radial-gradient(circle at 88% 8%, var(--accent-glow), transparent 32%);
+            background-attachment: fixed;
+            color: var(--text);
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 20px 18px 60px;
+            line-height: 1.45;
+        }
+
+        h1, h2, h3, h4 { color: var(--primary); margin-top: 0; font-weight: 700; letter-spacing: 0.2px; }
+        h2 { font-size: 1.25rem; margin-bottom: 14px; }
+        h3 { font-size: 1.08rem; margin-bottom: 0; }
+        h4 { font-size: 0.95rem; }
+
+        /* Top Navigation Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .brand-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .top-bar h1 {
+            border: none;
+            margin: 0;
+            padding: 0;
+            font-size: 1.85rem;
+            background: linear-gradient(120deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .streak-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--warning);
+        }
+        .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        /* Timer Pill */
+        .timer-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+        }
+        .timer-clock {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-weight: 800;
+            color: var(--accent);
+            min-width: 54px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        /* Layout & Cards */
+        .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; }
+        @media(max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+        .card:hover { border-color: var(--border-hover); }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--bg-elevated);
+            border-radius: 999px;
+            height: 20px;
+            width: 100%;
+            margin: 12px 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+            height: 100%;
+            width: 0%;
+            transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 999px;
+        }
+
+        /* Diagnostics Matrix */
+        .diag-grid {
+            margin-top: 16px;
+            background: var(--bg-elevated);
+            padding: 18px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+        @media(max-width: 820px) {
+            .diag-grid { grid-template-columns: 1fr; }
+            .diag-col-divider { border-left: none !important; padding-left: 0 !important; border-top: 1px solid var(--border); padding-top: 14px; }
+        }
+        .diag-col-divider { border-left: 1px solid var(--border); padding-left: 18px; }
+        .diag-label { margin: 0 0 6px; color: var(--text-muted); font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; }
+        .countdown { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.45rem; color: var(--success); font-weight: 800; }
+
+        /* Subject Strip */
+        .subject-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+            text-align: left;
+        }
+        .subject-mini {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .subject-mini:hover { transform: translateY(-2px); border-color: var(--accent); }
+        .subject-mini-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
+        .mini-bar-bg { height: 5px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+        .mini-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+        /* Quick Subjects Hub */
+        .multi-subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+        .quick-subject-card {
+            background: linear-gradient(155deg, var(--bg-elevated) 0%, var(--surface-2) 100%);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            border-left-width: 4px;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            min-width: 0;
+        }
+        .quick-subject-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.28); }
+        .quick-subject-card .data-segment { padding: 8px 3px; }
+        .quick-subject-card .stepper-row { padding: 3px; gap: 2px; }
+        .quick-subject-card .stepper-btn { width: 20px; height: 20px; font-size: 0.88rem; }
+        .quick-subject-card .fraction-display { font-size: 0.9rem; }
+        .quick-subject-card .fraction-sub { font-size: 0.6rem; }
+        .quick-subject-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .ch-pill {
+            color: var(--primary);
+            font-size: 0.78rem;
+            background: var(--surface);
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            font-family: ui-monospace, monospace;
+        }
+
+        .chapter-selector, .pace-dropdown, select {
+            width: 100%;
+            background: var(--bg-elevated);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .chapter-selector { margin-bottom: 12px; }
+        .chapter-selector:hover, .pace-dropdown:hover, select:hover { border-color: var(--accent); }
+        .chapter-selector:focus, .pace-dropdown:focus, select:focus { border-color: var(--primary); }
+
+        /* Segmented Steppers */
+        .data-segment-container {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            background: var(--bg);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .data-segment {
+            padding: 10px 6px;
+            text-align: center;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
         .data-segment:last-child { border-right: none; }
-        .segment-title { font-weight: 800; font-size: 0.85em; color: #fff; letter-spacing: 1.5px; margin-bottom: 10px; text-transform: uppercase; }
-        
-        .stepper-row { display: flex; align-items: center; justify-content: space-between; background: #12121c; padding: 6px; border-radius: 6px; font-family: monospace; border: 1px solid #222235; transition: border-color 0.3s; }
-        .fraction-display { font-weight: bold; font-size: 1.1em; letter-spacing: 0.5px; text-align: center; flex: 1; }
-        .stepper-btn { color: white; border: none; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 1.2em; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; transition: 0.15s ease; }
-        .stepper-btn.decrease { background: #1a2e22; border: 1px solid rgba(46, 204, 113, 0.5); color: var(--success); }
-        .stepper-btn.decrease:hover { background: var(--success); color: black; transform: scale(1.05); }
-        .stepper-btn.increase { background: #2e1a1a; border: 1px solid rgba(255, 85, 85, 0.5); color: var(--danger); }
-        .stepper-btn.increase:hover { background: var(--danger); color: white; transform: scale(1.05); }
+        .segment-title { font-weight: 800; font-size: 0.72rem; color: var(--text-muted); letter-spacing: 1.2px; margin-bottom: 7px; text-transform: uppercase; }
 
-        .threat-clean { border-color: rgba(46, 204, 113, 0.4); box-shadow: 0 0 8px rgba(46,204,113,0.1); }
-        .threat-warn { border-color: rgba(241, 196, 15, 0.4); box-shadow: 0 0 8px rgba(241,196,15,0.1); }
-        .threat-critical { border-color: rgba(255, 85, 85, 0.4); box-shadow: 0 0 8px rgba(255,85,85,0.1); }
+        .stepper-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface);
+            padding: 4px 5px;
+            border-radius: 7px;
+            font-family: ui-monospace, monospace;
+            border: 1px solid var(--border);
+            gap: 4px;
+        }
+        .fraction-display { font-weight: 800; font-size: 1rem; text-align: center; flex: 1; white-space: nowrap; line-height: 1.15; }
+        .fraction-sub { font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; }
 
-        .advanced-settings-header { display: flex; justify-content: space-between; align-items: center; background: #121217; padding: 15px; border-radius: 8px; cursor: pointer; border: 1px dashed #2d2d44; margin-bottom: 15px; transition: 0.2s; }
-        .advanced-settings-header:hover { border-color: var(--primary); background: #171724; }
+        .stepper-btn {
+            border: none;
+            width: 27px;
+            height: 27px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+            flex-shrink: 0;
+        }
+        .stepper-btn.decrease { background: rgba(46, 204, 113, 0.14); border: 1px solid rgba(46, 204, 113, 0.45); color: var(--success); }
+        .stepper-btn.decrease:hover:not(:disabled) { background: var(--success); color: #000; transform: scale(1.06); }
+        .stepper-btn.decrease:disabled { opacity: 0.28; cursor: not-allowed; }
+        .stepper-btn.increase { background: rgba(255, 92, 108, 0.14); border: 1px solid rgba(255, 92, 108, 0.45); color: var(--danger); }
+        .stepper-btn.increase:hover { background: var(--danger); color: #fff; transform: scale(1.06); }
 
-        .subject-block { margin-bottom: 25px; background: linear-gradient(90deg, #121217 0%, #171724 100%); padding: 18px; border-radius: 10px; border-left: 4px solid #3d3d5c; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border-top: 1px solid #1f1f2e; border-right: 1px solid #1f1f2e; border-bottom: 1px solid #1f1f2e; }
-        .subject-block:hover { border-left-color: var(--primary); }
-        .subject-header { font-weight: 700; font-size: 1.2em; margin-bottom: 15px; color: #fff; letter-spacing: 0.5px; }
-        
-        .chapter-row { display: flex; justify-content: space-between; align-items: stretch; background: #0c0c12; padding: 15px; margin: 10px 0; border-radius: 10px; flex-wrap: wrap; gap: 15px; border: 1px solid #1f1f2e; transition: all 0.3s; }
-        .chapter-row:hover { border-color: #3d4d6c; background: #101018; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
-        .chapter-actions { display: flex; flex-direction: row; gap: 8px; justify-content: center; flex: 1; align-items: center; }
-        
-        .daily-task { background: linear-gradient(90deg, #14141e 0%, #1a1a26 100%); padding: 15px; border-radius: 10px; margin-bottom: 12px; border-right: 4px solid #3a3a52; transition: all 0.3s; border: 1px solid #1f1f2e; }
-        .daily-task:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.3); transform: translateX(2px); }
-        .daily-task.completed { border-right: 4px solid var(--success); background: linear-gradient(90deg, #0d1a12 0%, #122418 100%); border-color: rgba(46,204,113,0.3); }
-        
-        .btn { background: var(--primary); color: #000; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; }
-        .btn:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(187, 134, 252, 0.25); }
-        .btn-small { padding: 6px 12px; font-size: 0.8em; border-radius: 6px; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-danger:hover { box-shadow: 0 6px 15px rgba(255, 85, 85, 0.25); }
-        .btn-success { background: var(--success); color: black; }
-        .btn-success:hover { box-shadow: 0 6px 15px rgba(46, 204, 113, 0.25); }
-        .btn-history { background: #1a1a26; color: white; border: 1px solid #2d2d44; font-size: 0.9em; cursor: not-allowed; opacity: 0.5; }
-        .btn-history.active-eng { cursor: pointer; opacity: 1; background: #222235; border-color: var(--primary); }
-        .btn-history.active-eng:hover { background: var(--primary); color: black; }
-        
-        textarea, input[type="number"], input[type="text"], input[type="password"] { background: #0c0c12; color: #fff; border: 1px solid #2d2d44; padding: 12px; border-radius: 6px; outline: none; transition: all 0.2s; font-size: 0.95em; width: 100%; box-sizing: border-box; }
-        textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(187, 134, 252, 0.15); background: #121217; }
-        textarea { resize: vertical; font-family: 'Segoe UI', system-ui, sans-serif; }
-        
-        .countdown { font-family: monospace; font-size: 1.4em; color: var(--accent); font-weight: bold; text-shadow: 0 0 10px rgba(0, 210, 255, 0.2); }
+        .threat-clean { border-color: rgba(46, 204, 113, 0.35); }
+        .threat-warn { border-color: rgba(245, 185, 66, 0.45); }
+        .threat-critical { border-color: rgba(255, 92, 108, 0.5); }
+
+        @media(max-width: 560px) {
+            .data-segment-container { grid-template-columns: 1fr; }
+            .data-segment { border-right: none; border-bottom: 1px solid var(--border); padding: 10px 12px; }
+            .data-segment:last-child { border-bottom: none; }
+        }
+
+        /* Chapter Architecture */
+        .advanced-settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-elevated);
+            padding: 13px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px dashed var(--border-hover);
+            margin-bottom: 14px;
+            transition: 0.2s;
+        }
+        .advanced-settings-header:hover { border-color: var(--primary); }
+
+        .subject-block {
+            margin-bottom: 18px;
+            background: var(--bg-elevated);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+        }
+        .subject-header {
+            font-weight: 700;
+            font-size: 1.08rem;
+            margin-bottom: 12px;
+            color: var(--text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .chapter-row {
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            padding: 14px;
+            margin: 10px 0 0;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: border-color 0.2s;
+        }
+        .chapter-row:hover { border-color: var(--border-hover); }
+        .chapter-row.active-hub { border-left: 3px solid var(--accent); }
+        .chapter-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+        .chapter-actions {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            align-items: center;
+            border-top: 1px dashed var(--border);
+            padding-top: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Tags & Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .badge-high { background: rgba(255, 92, 108, 0.16); color: var(--danger); border: 1px solid rgba(255, 92, 108, 0.35); }
+        .badge-rev { background: rgba(245, 185, 66, 0.16); color: var(--warning); border: 1px solid rgba(245, 185, 66, 0.35); }
+        .badge-accent { background: rgba(0, 210, 255, 0.14); color: var(--accent); border: 1px solid rgba(0, 210, 255, 0.35); }
+        .badge-success { background: rgba(46, 204, 113, 0.14); color: var(--success); border: 1px solid rgba(46, 204, 113, 0.35); }
+
+        /* Recommender Banner */
+        .smart-focus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        @media(max-width: 600px) { .smart-focus-grid { grid-template-columns: 1fr; } }
+        .smart-tip {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .smart-tip:hover { border-color: var(--accent); }
+
+        /* Daily Tasks & Logs */
+        .daily-task {
+            background: var(--bg-elevated);
+            padding: 13px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            border-right: 4px solid var(--border-hover);
+            transition: 0.2s;
+        }
+        .daily-task.completed { border-right-color: var(--success); opacity: 0.75; }
+
+        .log-entry {
+            background: var(--bg-elevated);
+            padding: 10px 12px;
+            margin-top: 8px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            background: var(--primary);
+            color: #08090d;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            transition: opacity 0.15s, transform 0.15s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-small { padding: 6px 11px; font-size: 0.8rem; border-radius: 7px; }
+        .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+        .btn-ghost:hover:not(:disabled) { border-color: var(--primary); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-success { background: var(--success); color: #051b0e; }
+        .btn-accent { background: var(--accent); color: #04131a; }
+
+        textarea, input[type="number"], input[type="text"], input[type="password"] {
+            background: var(--bg-elevated);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+        textarea:focus, input:focus { border-color: var(--primary); }
+        textarea { resize: vertical; font-family: inherit; }
+
+        .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pill-btn {
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pill-btn.active { background: var(--primary); color: #08090d; border-color: var(--primary); }
+
+        .archive-toggle {
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            padding: 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            margin-top: 16px;
+            border: 1px dashed var(--border);
+            transition: 0.2s;
+            font-size: 0.88rem;
+        }
+        .archive-toggle:hover { color: var(--success); border-color: var(--success); }
+
         .hidden { display: none !important; }
-        
-        .log-entry { background: #121217; padding: 12px; margin-top: 10px; border-radius: 8px; font-size: 0.9em; border-left: 3px solid var(--accent); display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; border: 1px solid #1f1f2e; }
-        .log-entry:hover { background: #171724; padding-left: 15px; border-color: #2d2d44; }
-        
-        .archive-toggle { background: #121217; color: #888; padding: 15px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 700; margin-top: 20px; border: 1px dashed #2d2d44; transition: all 0.3s; letter-spacing: 0.5px; }
-        .archive-toggle:hover { color: var(--success); background: #121c16; border-color: var(--success); box-shadow: 0 4px 15px rgba(46, 204, 113, 0.15); }
+
+        /* Viewer Mode hides edit controls cleanly */
+        body.viewer-mode .edit-only { display: none !important; }
+        .viewer-banner {
+            display: none;
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        body.viewer-mode .viewer-banner { display: flex; }
+
+        /* Modal System */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-box {
+            background: var(--surface);
+            border: 1px solid var(--border-hover);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+            animation: modalIn 0.18s ease-out;
+        }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+        .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media(max-width: 500px) { .modal-grid { grid-template-columns: 1fr; } }
+        .field-label { display: block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; letter-spacing: 0.5px; }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1200;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 340px;
+        }
+        .toast {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border-hover);
+            border-left: 4px solid var(--accent);
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+            animation: modalIn 0.2s ease-out;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warn { border-left-color: var(--warning); }
     </style>
 </head>
 <body>
 
+    <div class="viewer-banner">
+        <span>👁️ Read-Only Viewer Mode Active — Edits are locked so you can inspect safely.</span>
+        <button class="btn btn-small btn-accent" onclick="toggleViewerMode(false)">🔓 Switch to Editor Mode</button>
+    </div>
+
     <div class="top-bar">
-        <h1>Backlog Killer ⚔️</h1>
-        <div style="display: flex; gap: 10px;">
-            <button id="undo-engine-btn" class="btn btn-history" onclick="triggerUndo()">↩️ Undo</button>
-            <button id="redo-engine-btn" class="btn btn-history" onclick="triggerRedo()">↪️ Redo</button>
+        <div class="brand-wrap">
+            <h1>Backlog Killer ⚔️</h1>
+            <span class="streak-pill" id="streak-pill" title="Consecutive days with cleared items">🔥 0d Streak &nbsp;|&nbsp; Today: 0</span>
+        </div>
+
+        <div class="top-actions">
+            <div class="timer-bar edit-only" title="Built-in Study & Lecture Focus Timer">
+                <select id="timer-preset" style="width:auto; padding:4px 6px; font-size:0.78rem;" onchange="setTimerPreset()">
+                    <option value="25">25m</option>
+                    <option value="50" selected>50m</option>
+                    <option value="90">90m</option>
+                    <option value="120">2h Lec</option>
+                </select>
+                <span class="timer-clock" id="timer-display">50:00</span>
+                <button class="btn btn-small btn-ghost" id="timer-toggle-btn" onclick="toggleTimer()">▶</button>
+                <button class="btn btn-small btn-ghost" onclick="resetTimer()" title="Reset Timer">↺</button>
+            </div>
+
+            <button id="undo-engine-btn" class="btn btn-small btn-ghost edit-only" onclick="triggerUndo()" title="Undo (Ctrl+Z)">↩️ Undo</button>
+            <button id="redo-engine-btn" class="btn btn-small btn-ghost edit-only" onclick="triggerRedo()" title="Redo (Ctrl+Y)">↪️ Redo</button>
+            <button class="btn btn-small btn-ghost" onclick="toggleViewerMode()" id="viewer-mode-btn" title="Toggle Read-Only Viewer Mode">👁️ Viewer</button>
+            <button class="btn btn-small btn-ghost edit-only" onclick="openSettingsModal()" title="Settings, Study Speed & Templates">⚙️ Settings</button>
         </div>
     </div>
 
-    <div class="card" style="text-align: center; border-color: var(--primary); box-shadow: 0 0 20px rgba(187, 134, 252, 0.1);">
-        <h2>📊 Global Diagnostics Matrix</h2>
+    <!-- Global Diagnostics Matrix -->
+    <div class="card" style="text-align: center; border-color: rgba(187, 134, 252, 0.35);">
+        <div class="card-header" style="margin-bottom: 6px;">
+            <h2 style="margin:0;">📊 Global Diagnostics Matrix</h2>
+            <span id="clearance-summary-badge" class="badge badge-accent">0 / 0 Items Done</span>
+        </div>
         <div class="progress-container"><div id="overall-progress-bar" class="progress-bar"></div></div>
-        <p style="margin: 5px 0; font-size: 1.1em;">Syllabus Clearance: <span id="completion-pct" style="font-weight:900; color:var(--success); font-size: 1.2em;">0%</span></p>
-        
-        <div class="grid" style="margin-top:20px; background: #0c0c12; padding: 20px; border-radius: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: left; border: 1px solid #1f1f2e;">
+        <p style="margin: 4px 0 0; font-size: 1rem;">
+            Syllabus Clearance: <span id="completion-pct" style="font-weight:900; color:var(--success); font-size: 1.15rem;">0%</span>
+        </p>
+
+        <div class="diag-grid">
             <div>
-                <p style="margin:2px; color:#888; font-size: 0.85em; font-weight: 800; text-transform: uppercase;">Total Active Backlog</p>
-                <p id="total-backlog-count" style="color:var(--danger); font-size:1.4em; font-weight:bold; margin:8px 0;"></p>
-                <p style="margin:2px; color:#686888; font-size: 0.9em; font-weight: 600;">Req. Study Time: <span id="time-left-countdown" style="color:var(--accent); font-family:monospace; font-weight: bold; font-size: 1.1em;">00h</span></p>
+                <p class="diag-label">Total Active Backlog</p>
+                <p id="total-backlog-count" style="font-size:1.35rem; font-weight:800; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px;"></p>
+                <p style="margin:0; color:var(--text-muted); font-size: 0.85rem; font-weight: 600;">
+                    Est. Workload: <span id="time-left-countdown" style="color:var(--accent); font-family:monospace; font-weight: 800; font-size: 1rem;">0h</span>
+                    <span id="speed-hint" style="font-size:0.78rem; opacity:0.8;"></span>
+                </p>
             </div>
-            <div style="border-left: 2px solid #1f1f2e; padding-left: 20px;">
-                <p style="margin:2px; color:#888; font-size: 0.85em; font-weight: 800; text-transform: uppercase;">Target Output Pace</p>
-                <select id="pace-selector" class="pace-dropdown" style="margin: 10px 0;" onchange="renderDashboard()">
-                    <option value="14">14 Hours / Week (Steady)</option>
-                    <option value="21" selected>21 Hours / Week (Balanced)</option>
-                    <option value="28">28 Hours / Week (Aggressive)</option>
-                    <option value="35">35 Hours / Week (Intense)</option>
+
+            <div class="diag-col-divider">
+                <p class="diag-label">Target Output Pace</p>
+                <select id="pace-selector" class="pace-dropdown" style="margin: 4px 0 8px;" onchange="updatePaceFromDropdown()">
+                    <option value="21">21.0 hrs/wk (~3h/day Steady)</option>
+                    <option value="35">35.0 hrs/wk (~5h/day Focus)</option>
+                    <option value="45">45.0 hrs/wk (Light / Falling Behind Live)</option>
+                    <option value="53">53.0 hrs/wk (Live Batch Maintenance)</option>
+                    <option value="60">60.0 hrs/wk (Slow Backlog Reduction)</option>
+                    <option value="68.5" selected>68.5 hrs/wk (23 Lec + 23 HW + 7 DPP)</option>
+                    <option value="84">84.0 hrs/wk (12h/day Intense Sprint)</option>
+                    <option value="custom">Custom hrs/week...</option>
                 </select>
-                <p style="margin:2px; color:#686888; font-size: 0.9em; font-weight: 600;">Duration: <span id="weeks-display" style="color:var(--text); font-weight:bold;">0 Weeks</span></p>
+                <div id="custom-pace-wrap" class="hidden" style="display:flex; gap:6px; margin-bottom:6px;">
+                    <input type="number" id="custom-pace-input" min="1" step="0.5" placeholder="hrs/wk" onchange="applyCustomPace()">
+                </div>
+                <p style="margin:0; color:var(--text-muted); font-size: 0.83rem; font-weight: 600;">
+                    Duration: <span id="weeks-display" style="color:var(--text); font-weight:800;">0 Weeks</span>
+                    <span id="net-pace-note" style="display:block; font-size:0.76rem; margin-top:2px;"></span>
+                </p>
             </div>
-            <div style="border-left: 2px solid #1f1f2e; padding-left: 20px;">
-                <p style="margin:2px; color:#888; font-size: 0.85em; font-weight: 800; text-transform: uppercase;">Clearance Target Date</p>
-                <div id="clearance-date-display" class="countdown" style="color:var(--success); font-size:1.5em; margin:15px 0;">Calculating...</div>
+
+            <div class="diag-col-divider">
+                <p class="diag-label">Clearance Target Date</p>
+                <div id="clearance-date-display" class="countdown" style="margin: 8px 0 4px;">Calculating...</div>
+                <p id="clearance-mode-sub" style="margin:0; color:var(--text-muted); font-size:0.78rem;"></p>
             </div>
         </div>
+
+        <div id="subject-summary-strip" class="subject-strip"></div>
     </div>
 
     <div class="grid">
+        <!-- Left Column -->
         <div>
-            <div class="card" style="border: 1px solid var(--accent); box-shadow: 0 0 20px rgba(0, 210, 255, 0.05);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 style="margin:0; color:var(--accent);">⚡ Quick Subjects Hub</h3>
-                    <button class="btn btn-small btn-success" onclick="createNewChapterInline()">+ Fast Node</button>
+            <!-- Quick Subjects Hub -->
+            <div class="card" style="border-color: rgba(0, 210, 255, 0.35);">
+                <div class="card-header">
+                    <h3 style="color:var(--accent);">⚡ Quick Subjects Hub</h3>
+                    <div class="edit-only" style="display:flex; gap:8px;">
+                        <button class="btn btn-small btn-ghost" onclick="openSubjectModal()">+ Subject</button>
+                        <button class="btn btn-small btn-success" onclick="openChapterModal()">+ Chapter</button>
+                    </div>
                 </div>
-                
-                <div style="display: flex; gap: 10px; margin-bottom: 20px; background: #0c0c12; padding: 12px; border-radius: 8px; align-items: center; border: 1px dashed #2d2d44; flex-wrap: wrap;">
-                    <button class="btn btn-small" style="flex:0 1 auto;" onclick="runDailyAutoPresetV2()">⚡ Auto +1 All Subjects</button>
-                    <span style="font-size:0.85em; color:#888; font-weight:bold; margin-left: auto;">Amount:</span>
-                    <input type="number" id="daily-preset-val" value="1" style="width: 60px; height: 32px; padding: 4px; text-align: center; border-radius: 6px;">
+
+                <div class="edit-only" style="display: flex; gap: 8px; margin-bottom: 16px; background: var(--bg-elevated); padding: 10px 12px; border-radius: 10px; align-items: center; border: 1px dashed var(--border); flex-wrap: wrap;">
+                    <button class="btn btn-small" onclick="runDailyAutoPreset()">⚡ Auto +N All Subjects</button>
+                    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:700; margin-left:auto; display:flex; align-items:center; gap:6px;">
+                        Add:
+                        <input type="number" id="daily-preset-val" value="1" min="1" max="20" style="width: 58px; padding: 5px; text-align: center;">
+                    </label>
+                    <label style="font-size:0.78rem; color:var(--text-muted); display:flex; align-items:center; gap:4px; cursor:pointer;">
+                        <input type="checkbox" id="preset-include-dpp" style="width:auto;"> +DPP
+                    </label>
                 </div>
 
                 <div id="quick-subject-panel-content" class="multi-subject-grid"></div>
             </div>
 
+            <!-- Smart Focus + Today's Live Queue -->
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div class="card-header">
                     <h3>📅 Today's Live Queue</h3>
-                    <button class="btn btn-small" onclick="forceAddDailyPrompt()">+ Extra Tracker</button>
+                    <div class="edit-only" style="display:flex; gap:6px;">
+                        <button class="btn btn-small btn-ghost" onclick="clearCompletedDailyTasks()">🧹 Clear Done</button>
+                        <button class="btn btn-small" onclick="openDailyTaskModal()">+ Add Task</button>
+                    </div>
                 </div>
-                <div id="daily-tasks-container"></div>
-                
-                <h4 style="margin-bottom:8px; margin-top:25px;">📝 Day Performance Notes</h4>
-                <textarea id="daily-thought-input" rows="2" placeholder="Log benchmarks, test marks or schedule gaps..."></textarea>
-                <button class="btn btn-small btn-success" style="margin-top:10px; width:100%;" onclick="saveDailyLog()">Commit Log Entry</button>
+
+                <div id="smart-focus-container" class="smart-focus-grid"></div>
+                <div id="daily-tasks-container" style="max-height: 360px; overflow-y: auto;"></div>
+
+                <div class="edit-only">
+                    <h4 style="margin: 18px 0 8px;">📝 Day Performance Notes & Test Logs</h4>
+                    <textarea id="daily-thought-input" rows="2" placeholder="Log mock test scores, study hours, or schedule notes..."></textarea>
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                        <select id="log-tag-select" style="width:140px;">
+                            <option value="📝 Note">📝 Note</option>
+                            <option value="📊 Mock Test">📊 Mock Test</option>
+                            <option value="🏆 Milestone">🏆 Milestone</option>
+                            <option value="⏱️ Focus">⏱️ Focus</option>
+                        </select>
+                        <button class="btn btn-small btn-success" style="flex:1;" onclick="saveDailyLog()">Commit Log Entry</button>
+                    </div>
+                </div>
             </div>
 
+            <!-- Historical Log Array -->
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-header">
                     <h3>📜 Historical Log Array</h3>
-                    <button class="btn btn-small btn-danger" onclick="clearAllLogs()" style="padding:4px 8px; font-size:0.75em;">Clear Logs</button>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <div class="filter-pills">
+                            <button class="pill-btn active" onclick="setLogFilter('all', this)">All</button>
+                            <button class="pill-btn" onclick="setLogFilter('notes', this)">Notes</button>
+                        </div>
+                        <button class="btn btn-small btn-danger edit-only" onclick="clearAllLogs()">Clear</button>
+                    </div>
                 </div>
-                <div id="logs-container" style="max-height: 200px; overflow-y: auto; margin-top:15px; padding-right: 5px;"></div>
+                <div id="logs-container" style="max-height: 240px; overflow-y: auto; padding-right: 4px;"></div>
             </div>
         </div>
 
+        <!-- Right Column -->
         <div>
-            <div class="card" style="border: 1px dashed #3d3d5c;">
+            <!-- Chapter Architecture -->
+            <div class="card" style="border-style: dashed; border-color: var(--border-hover);">
                 <div class="advanced-settings-header" onclick="toggleAdvancedSettings()">
-                    <h3 style="margin:0; color:#aaa;">⚙️ Chapter Architecture (Advanced)</h3>
-                    <span id="adv-toggle-icon" style="font-size: 1.2em; color: var(--primary);">▼</span>
+                    <h3 style="margin:0; color:var(--text);">⚙️ Chapter Architecture</h3>
+                    <span id="adv-toggle-icon" style="font-size: 1.05rem; color: var(--primary);">▼</span>
                 </div>
-                
+
                 <div id="advanced-architecture-container">
+                    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="chapter-search" placeholder="🔍 Search chapters or subjects..." oninput="renderDashboard()" style="flex:1; min-width:170px; padding:8px 11px;">
+                        <div class="filter-pills">
+                            <button class="pill-btn active" onclick="setChapterFilter('pending', this)">Pending</button>
+                            <button class="pill-btn" onclick="setChapterFilter('high', this)">🔥 High</button>
+                            <button class="pill-btn" onclick="setChapterFilter('all', this)">All</button>
+                        </div>
+                        <button class="btn btn-small btn-ghost edit-only" onclick="openSubjectModal()">+ Subject</button>
+                    </div>
+
                     <div id="chapterwise-container"></div>
-                    
-                    <div class="archive-toggle" onclick="toggleArchiveDisplay()">📁 Toggle Completed Chapters Archive (<span id="archive-count">0</span>)</div>
-                    <div id="completed-chapters-container" class="hidden" style="margin-top:15px;"></div>
+
+                    <div class="archive-toggle" onclick="toggleArchiveDisplay()">
+                        📁 Completed Chapters Archive (<span id="archive-count">0</span>) — Click to Toggle
+                    </div>
+                    <div id="completed-chapters-container" class="hidden" style="margin-top:12px;"></div>
                 </div>
             </div>
 
-            <div class="card" style="background: #0f0f16; border-color: var(--accent);">
-                <h3 style="color:var(--accent); margin-bottom:5px;">☁️ Cloud Sync Engine</h3>
-                <p style="font-size: 0.85em; color: #888; margin-top: 0; margin-bottom: 15px;">Sync your progress across all devices using <a href="https://jsonbin.io" target="_blank" style="color:var(--accent);">JSONBin.io</a> (Free).</p>
-                
-                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                    <div style="flex: 1;">
-                        <label style="font-size: 0.75em; color: #aaa; font-weight: bold; text-transform: uppercase;">Bin ID</label>
+            <!-- Cloud Sync Engine -->
+            <div class="card" style="border-color: rgba(0, 210, 255, 0.3);">
+                <div class="card-header" style="margin-bottom:6px;">
+                    <h3 style="color:var(--accent);">☁️ Cloud Sync Engine (JSONBin)</h3>
+                    <span id="cloud-sync-badge" class="badge badge-accent">Local Only</span>
+                </div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 12px;">
+                    Sync across PC &amp; mobile via <a href="https://jsonbin.io" target="_blank" rel="noopener" style="color:var(--accent);">JSONBin.io</a>. Keys stay strictly in your browser's localStorage.
+                </p>
+
+                <div class="modal-grid edit-only" style="margin-bottom: 10px;">
+                    <div>
+                        <label class="field-label">Bin ID</label>
                         <input type="text" id="cloud-bin-id" placeholder="e.g. 665b1234...">
                     </div>
-                    <div style="flex: 1;">
-                        <label style="font-size: 0.75em; color: #aaa; font-weight: bold; text-transform: uppercase;">Master API Key</label>
-                        <input type="password" id="cloud-api-key" placeholder="e.g. $2a$10$...">
+                    <div>
+                        <label class="field-label">Master / Access Key</label>
+                        <input type="password" id="cloud-api-key" placeholder="Paste JSONBin key...">
                     </div>
                 </div>
-                <div style="display:flex; gap:10px; margin-top:15px;">
-                    <button class="btn btn-small" style="flex:1; background:var(--accent); color:#000;" onclick="pushToCloud()">☁️ Push (Save) to Cloud</button>
-                    <button class="btn btn-small btn-success" style="flex:1;" onclick="pullFromCloud()">📥 Pull (Load) from Cloud</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-small btn-accent edit-only" style="flex:1;" id="push-cloud-btn" onclick="pushToCloud()">☁️ Push to Cloud</button>
+                    <button class="btn btn-small btn-success" style="flex:1;" id="pull-cloud-btn" onclick="pullFromCloud()">📥 Pull from Cloud</button>
+                    <button class="btn btn-small btn-ghost" onclick="copyShareViewerLink()" title="Copy link to share read-only progress">🔗 Share Viewer</button>
                 </div>
             </div>
 
-            <div class="card" style="background: #12121a; border-color: #2d2d44;">
-                <h4 style="color:#aaa; margin-bottom:10px;">💾 Local Data String Backup</h4>
-                <textarea id="system-backup-io" rows="2" style="font-family:monospace; font-size:0.8em; background: #09090c;" placeholder="Configuration export chunks render here..."></textarea>
-                <div style="display:flex; gap:10px; margin-top:10px;">
-                    <button class="btn btn-small" style="flex:1; background:#2d2d44; color:#fff;" onclick="exportStateMatrix()">Export String</button>
-                    <button class="btn btn-small" style="flex:1; background:#2d2d44; color:#fff;" onclick="importStateMatrix()">Import String</button>
+            <!-- Backup & Portability -->
+            <div class="card edit-only">
+                <div class="card-header" style="margin-bottom:10px;">
+                    <h4>💾 Backup &amp; Portability</h4>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn btn-small btn-ghost" onclick="downloadJsonBackup()">⬇ JSON File</button>
+                        <button class="btn btn-small btn-ghost" onclick="document.getElementById('json-file-input').click()">⬆ Load JSON</button>
+                        <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="uploadJsonBackup(event)">
+                    </div>
+                </div>
+                <textarea id="system-backup-io" rows="2" style="font-family:monospace; font-size:0.78rem;" placeholder="Paste or export Base64 backup string here..."></textarea>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="btn btn-small btn-ghost" style="flex:1;" onclick="exportStateMatrix()">Export String</button>
+                    <button class="btn btn-small btn-ghost" style="flex:1;" onclick="importStateMatrix()">Import String</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Reusable Modal Host -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+        <div class="modal-box" id="modal-box"></div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toast-container"></div>
+
     <script>
-        const initialSeedData = {
-            lastUpdatedDate: new Date().toDateString(),
-            subjects: {
-                "Physics": { active: true, chapters: [
-                    { chNum: "01", name: "Mathematical Tools", totalLec: 7, doneLec: 7, totalDpp: 3, doneDpp: 3, totalHw: 7, doneHw: 7 },
-                    { chNum: "02", name: "Error in Measurements", totalLec: 4, doneLec: 4, totalDpp: 2, doneDpp: 2, totalHw: 4, doneHw: 4 }
-                ]},
-                "Maths": { active: true, chapters: [
-                    { chNum: "01", name: "Basic Mathematics", totalLec: 16, doneLec: 16, totalDpp: 8, doneDpp: 6, totalHw: 16, doneHw: 16 }
-                ]},
-                "Chemistry": { active: true, chapters: [
-                    { chNum: "01", name: "Mole Concept", totalLec: 13, doneLec: 13, totalDpp: 9, doneDpp: 9, totalHw: 13, doneHw: 13 }
-                ]}
-            },
-            dailyTasks: [], logs: []
+        const STORAGE_KEY = 'backlogKillerV12';
+
+        const DEFAULT_SETTINGS = {
+            targetPace: 68.5,
+            paceMode: 'net', // 'net' | 'pure'
+            lecHours: 2.0,
+            playbackSpeed: 1.0,
+            dppHours: 0.5,
+            defaultHwHours: 1.0,
+            incomingLecPerWk: 18,
+            incomingDppPerWk: 4,
+            incomingHwPerWk: 18,
+            autoSyncHwOnLec: true,
+            autoDailySchedule: false,
+            theme: 'midnight'
         };
 
-        // Bumped to V10 for clean cache, falling back to V9/V8
-        let appData = JSON.parse(localStorage.getItem('backlogKillerV10')) || JSON.parse(localStorage.getItem('backlogKillerV9')) || JSON.parse(localStorage.getItem('backlogKillerV8')) || initialSeedData;
-        
-        // V10 MIGRATION: Ensure all HW is instantiated perfectly
-        for (let s in appData.subjects) {
-            if (appData.subjects[s].chapters) {
-                appData.subjects[s].chapters.forEach(ch => {
-                    if (ch.totalHw === undefined) {
-                        ch.totalHw = ch.totalLec; 
-                        ch.doneHw = ch.doneLec;
-                    }
-                });
+        const SUBJECT_COLORS = ['#ff5c6c', '#00d2ff', '#bb86fc', '#2ecc71', '#f5b942', '#fb7185', '#38bdf8'];
+
+        const TEMPLATES = {
+            jee_pcm: {
+                "Physics": { active: true, color: "#ff5c6c", hwHours: 0.5, chapters: [
+                    { chNum: "01", name: "Mathematical Tools", totalLec: 7, doneLec: 7, totalDpp: 3, doneDpp: 3, totalHw: 7, doneHw: 7, priority: "normal", notes: "" },
+                    { chNum: "02", name: "Motion in a Straight Line", totalLec: 7, doneLec: 5, totalDpp: 6, doneDpp: 3, totalHw: 7, doneHw: 4, priority: "high", notes: "Finish graphs DPP" },
+                    { chNum: "03", name: "Laws of Motion", totalLec: 10, doneLec: 0, totalDpp: 7, doneDpp: 0, totalHw: 10, doneHw: 0, priority: "high", notes: "" }
+                ]},
+                "Maths": { active: true, color: "#00d2ff", hwHours: 1.0, chapters: [
+                    { chNum: "01", name: "Basic Mathematics", totalLec: 16, doneLec: 16, totalDpp: 8, doneDpp: 6, totalHw: 16, doneHw: 16, priority: "normal", notes: "" },
+                    { chNum: "02", name: "Quadratic Equations", totalLec: 10, doneLec: 6, totalDpp: 5, doneDpp: 1, totalHw: 10, doneHw: 5, priority: "normal", notes: "" }
+                ]},
+                "Chemistry": { active: true, color: "#bb86fc", hwHours: 1.0, chapters: [
+                    { chNum: "01", name: "Some Basic Concepts", totalLec: 13, doneLec: 13, totalDpp: 9, doneDpp: 9, totalHw: 13, doneHw: 13, priority: "normal", notes: "" },
+                    { chNum: "02", name: "Redox Reactions", totalLec: 6, doneLec: 2, totalDpp: 5, doneDpp: 1, totalHw: 6, doneHw: 2, priority: "normal", notes: "" }
+                ]}
+            },
+            jee_5sub: {
+                "Physics": { active: true, color: "#ff5c6c", hwHours: 0.5, chapters: [{ chNum: "01", name: "Kinematics", totalLec: 8, doneLec: 4, totalDpp: 5, doneDpp: 2, totalHw: 8, doneHw: 4, priority: "normal", notes: "" }] },
+                "Maths": { active: true, color: "#00d2ff", hwHours: 1.0, chapters: [{ chNum: "01", name: "Sets & Relations", totalLec: 6, doneLec: 3, totalDpp: 4, doneDpp: 1, totalHw: 6, doneHw: 3, priority: "normal", notes: "" }] },
+                "Physical Chemistry": { active: true, color: "#bb86fc", hwHours: 1.0, chapters: [{ chNum: "01", name: "Mole Concept", totalLec: 10, doneLec: 6, totalDpp: 6, doneDpp: 3, totalHw: 10, doneHw: 6, priority: "normal", notes: "" }] },
+                "Organic Chemistry": { active: false, color: "#2ecc71", hwHours: 1.0, chapters: [] },
+                "Inorganic Chemistry": { active: false, color: "#f5b942", hwHours: 0.5, chapters: [] }
+            },
+            neet: {
+                "Physics": { active: true, color: "#ff5c6c", hwHours: 0.5, chapters: [{ chNum: "01", name: "Units & Measurements", totalLec: 5, doneLec: 2, totalDpp: 4, doneDpp: 1, totalHw: 5, doneHw: 2, priority: "normal", notes: "" }] },
+                "Chemistry": { active: true, color: "#bb86fc", hwHours: 0.75, chapters: [{ chNum: "01", name: "Atomic Structure", totalLec: 8, doneLec: 4, totalDpp: 5, doneDpp: 2, totalHw: 8, doneHw: 4, priority: "normal", notes: "" }] },
+                "Botany": { active: true, color: "#2ecc71", hwHours: 0.5, chapters: [{ chNum: "01", name: "Cell: The Unit of Life", totalLec: 7, doneLec: 5, totalDpp: 4, doneDpp: 3, totalHw: 7, doneHw: 5, priority: "normal", notes: "" }] },
+                "Zoology": { active: true, color: "#00d2ff", hwHours: 0.5, chapters: [{ chNum: "01", name: "Animal Kingdom", totalLec: 6, doneLec: 2, totalDpp: 4, doneDpp: 1, totalHw: 6, doneHw: 2, priority: "high", notes: "" }] }
+            },
+            empty: {
+                "Subject 1": { active: true, color: "#bb86fc", hwHours: 1.0, chapters: [{ chNum: "01", name: "Module 1", totalLec: 1, doneLec: 0, totalDpp: 1, doneDpp: 0, totalHw: 1, doneHw: 0, priority: "normal", notes: "" }] }
             }
+        };
+
+        function deepClone(obj) {
+            return typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
         }
-        
+
+        function createInitialSeed() {
+            return {
+                settings: { ...DEFAULT_SETTINGS },
+                activeQuickHub: {},
+                lastUpdatedDate: new Date().toDateString(),
+                subjects: deepClone(TEMPLATES.jee_pcm),
+                dailyTasks: [],
+                logs: [],
+                stats: { dailyCleared: {} }
+            };
+        }
+
+        function migrateAppData(raw) {
+            let data = raw && typeof raw === 'object' ? raw : createInitialSeed();
+            data.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+            if (!data.activeQuickHub || typeof data.activeQuickHub !== 'object') data.activeQuickHub = {};
+            if (!Array.isArray(data.dailyTasks)) data.dailyTasks = [];
+            if (!Array.isArray(data.logs)) data.logs = [];
+            if (!data.stats || typeof data.stats !== 'object') data.stats = { dailyCleared: {} };
+            if (!data.stats.dailyCleared || typeof data.stats.dailyCleared !== 'object') data.stats.dailyCleared = {};
+            if (!data.subjects || typeof data.subjects !== 'object') data.subjects = {};
+
+            let colorIdx = 0;
+            for (const subName in data.subjects) {
+                const sub = data.subjects[subName];
+                if (typeof sub.active !== 'boolean') sub.active = true;
+                if (!sub.color) sub.color = SUBJECT_COLORS[colorIdx % SUBJECT_COLORS.length];
+                if (sub.hwHours === undefined) sub.hwHours = subName.toLowerCase().includes('phys') && !subName.toLowerCase().includes('chem') ? 0.5 : data.settings.defaultHwHours;
+                if (!Array.isArray(sub.chapters)) sub.chapters = [];
+                sub.chapters.forEach((ch, i) => {
+                    if (!ch.chNum) ch.chNum = String(i + 1).padStart(2, '0');
+                    ch.totalLec = Math.max(0, Number(ch.totalLec) || 0);
+                    ch.doneLec = Math.min(ch.totalLec, Math.max(0, Number(ch.doneLec) || 0));
+                    ch.totalDpp = Math.max(0, Number(ch.totalDpp) || 0);
+                    ch.doneDpp = Math.min(ch.totalDpp, Math.max(0, Number(ch.doneDpp) || 0));
+                    if (ch.totalHw === undefined) {
+                        ch.totalHw = ch.totalLec;
+                        ch.doneHw = ch.doneLec;
+                    } else {
+                        ch.totalHw = Math.max(0, Number(ch.totalHw) || 0);
+                        ch.doneHw = Math.min(ch.totalHw, Math.max(0, Number(ch.doneHw) || 0));
+                    }
+                    if (!ch.priority) ch.priority = 'normal';
+                    if (typeof ch.notes !== 'string') ch.notes = '';
+                });
+                colorIdx++;
+            }
+            return data;
+        }
+
+        function loadStoredData() {
+            const keys = [STORAGE_KEY, 'backlogKillerV11', 'backlogKillerV10', 'backlogKillerV9', 'backlogKillerV8'];
+            for (const k of keys) {
+                try {
+                    const raw = localStorage.getItem(k);
+                    if (raw) return migrateAppData(JSON.parse(raw));
+                } catch (e) { /* skip corrupted key */ }
+            }
+            return migrateAppData(createInitialSeed());
+        }
+
+        let appData = loadStoredData();
         let showArchive = false;
-        let isAdvancedOpen = true; 
-        let activeQuickTab = Object.keys(appData.subjects)[0] || "Physics"; 
-        let undoStack = [], redoStack = [];
+        let isAdvancedOpen = true;
+        let chapterFilter = 'pending';
+        let logFilter = 'all';
+        let isViewerMode = false;
+        let undoStack = [];
+        let redoStack = [];
+        const MAX_HISTORY = 60;
 
-        // Load Cloud Credentials on Startup
-        window.onload = () => {
-            if(localStorage.getItem('bk_cloud_api')) document.getElementById('cloud-api-key').value = localStorage.getItem('bk_cloud_api');
-            if(localStorage.getItem('bk_cloud_bin')) document.getElementById('cloud-bin-id').value = localStorage.getItem('bk_cloud_bin');
+        // Timer state
+        let timerSeconds = 50 * 60;
+        let timerInterval = null;
+
+        function esc(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        function processDataChange(mutationTask, dynamicActionLogText) {
-            undoStack.push(JSON.stringify(appData));
-            redoStack = []; 
-            mutationTask(); 
-            if (dynamicActionLogText) {
-                const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                appData.logs.unshift({ date: timestamp, text: dynamicActionLogText });
+        function getTodayISO() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function showToast(msg, type = 'info') {
+            const host = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.textContent = msg;
+            host.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
+            }, 2600);
+        }
+
+        function applyTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName === 'midnight' ? '' : themeName);
+        }
+
+        function processDataChange(mutationTask, logText) {
+            const snapshot = JSON.stringify(appData);
+            const result = mutationTask();
+            if (result === false) return false;
+            undoStack.push(snapshot);
+            if (undoStack.length > MAX_HISTORY) undoStack.shift();
+            redoStack = [];
+            if (logText) {
+                const now = new Date();
+                const stamp = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' +
+                    now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                appData.logs.unshift({ date: stamp, text: logText, type: 'action' });
+                if (appData.logs.length > 250) appData.logs.length = 250;
             }
             commitAndRender();
+            return true;
         }
 
         function triggerUndo() {
             if (undoStack.length === 0) return;
             redoStack.push(JSON.stringify(appData));
-            appData = JSON.parse(undoStack.pop());
+            appData = migrateAppData(JSON.parse(undoStack.pop()));
             commitAndRender();
+            showToast('Undid last action', 'info');
         }
 
         function triggerRedo() {
             if (redoStack.length === 0) return;
             undoStack.push(JSON.stringify(appData));
-            appData = JSON.parse(redoStack.pop());
+            appData = migrateAppData(JSON.parse(redoStack.pop()));
             commitAndRender();
+            showToast('Redid action', 'info');
         }
 
         function commitAndRender() {
-            localStorage.setItem('backlogKillerV10', JSON.stringify(appData));
+            applyTheme(appData.settings.theme);
+            if (!isViewerMode) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            }
+            syncPaceControlUI();
             renderDashboard();
             updateHistoryEngineButtons();
         }
@@ -297,59 +1065,722 @@
         function updateHistoryEngineButtons() {
             const uBtn = document.getElementById('undo-engine-btn');
             const rBtn = document.getElementById('redo-engine-btn');
-            uBtn.classList.toggle('active-eng', undoStack.length > 0); uBtn.disabled = undoStack.length === 0;
-            rBtn.classList.toggle('active-eng', redoStack.length > 0); rBtn.disabled = redoStack.length === 0;
+            uBtn.disabled = undoStack.length === 0;
+            rBtn.disabled = redoStack.length === 0;
         }
 
-        function incrementPendingBacklog(subName, chIdx, type) {
-            let ch = appData.subjects[subName].chapters[chIdx];
-            processDataChange(() => {
-                if (type === 'lec') { 
-                    ch.totalLec++; 
-                    ch.totalHw++; // HW Auto Sync Rule: +1 Lec = +1 HW
+        function recordClearedDelta(count) {
+            if (count <= 0) return;
+            const key = getTodayISO();
+            appData.stats.dailyCleared[key] = (appData.stats.dailyCleared[key] || 0) + count;
+        }
+
+        function calculateStreak() {
+            const cleared = appData.stats.dailyCleared || {};
+            let streak = 0;
+            const d = new Date();
+            // If today has 0 cleared yet, check starting from yesterday so active streak isn't prematurely broken mid-day
+            const todayKey = getTodayISO();
+            if (!cleared[todayKey]) {
+                d.setDate(d.getDate() - 1);
+            }
+            for (let i = 0; i < 365; i++) {
+                const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                if ((cleared[k] || 0) > 0) {
+                    streak++;
+                    d.setDate(d.getDate() - 1);
+                } else {
+                    break;
                 }
-                if (type === 'dpp') ch.totalDpp++;
-                if (type === 'hw') ch.totalHw++;
-            }, `Added Pending ${type.toUpperCase()}: ${subName} - ${ch.name}`);
+            }
+            return { streak, todayCount: cleared[todayKey] || 0 };
+        }
+
+        /* --- Core Steppers --- */
+        function incrementPendingBacklog(subName, chIdx, type) {
+            const ch = appData.subjects[subName]?.chapters[chIdx];
+            if (!ch) return;
+            processDataChange(() => {
+                if (type === 'lec') {
+                    ch.totalLec++;
+                    if (appData.settings.autoSyncHwOnLec) ch.totalHw++;
+                } else if (type === 'dpp') {
+                    ch.totalDpp++;
+                } else if (type === 'hw') {
+                    ch.totalHw++;
+                }
+            }, `Added Pending ${type.toUpperCase()}: ${subName} • CH-${ch.chNum} ${ch.name}`);
         }
 
         function decrementPendingBacklog(subName, chIdx, type) {
-            let ch = appData.subjects[subName].chapters[chIdx];
-            let pending = type === 'lec' ? (ch.totalLec - ch.doneLec) : type === 'dpp' ? (ch.totalDpp - ch.doneDpp) : (ch.totalHw - ch.doneHw);
-            if (pending <= 0) return; 
+            const ch = appData.subjects[subName]?.chapters[chIdx];
+            if (!ch) return;
+            const pending = type === 'lec' ? (ch.totalLec - ch.doneLec) : type === 'dpp' ? (ch.totalDpp - ch.doneDpp) : (ch.totalHw - ch.doneHw);
+            if (pending <= 0) return;
             processDataChange(() => {
                 if (type === 'lec') ch.doneLec++;
-                if (type === 'dpp') ch.doneDpp++;
-                if (type === 'hw') ch.doneHw++;
-            }, `Cleared ${type.toUpperCase()}: ${subName} - ${ch.name}`);
+                else if (type === 'dpp') ch.doneDpp++;
+                else if (type === 'hw') ch.doneHw++;
+                recordClearedDelta(1);
+            }, `Cleared ${type.toUpperCase()}: ${subName} • CH-${ch.chNum} ${ch.name}`);
         }
 
-        function getThreatClass(pendingCount) {
-            if (pendingCount === 0) return 'threat-clean';
-            if (pendingCount <= 2) return 'threat-warn';
-            return 'threat-critical';
-        }
-
-        function runDailyAutoPresetV2() {
-            let val = parseInt(document.getElementById('daily-preset-val').value) || 1;
-            if(!confirm(`Auto-add +${val} lecture(s) & HW(s) to EACH active subject's latest chapter?`)) return;
-            
+        function maxOutChapter(subName, chIdx) {
+            const ch = appData.subjects[subName]?.chapters[chIdx];
+            if (!ch) return;
+            const clearedNow = (ch.totalLec - ch.doneLec) + (ch.totalDpp - ch.doneDpp) + (ch.totalHw - ch.doneHw);
+            if (clearedNow <= 0) {
+                showToast('Chapter is already 100% cleared!', 'info');
+                return;
+            }
             processDataChange(() => {
-                let subCount = 0;
-                for(let s in appData.subjects) {
-                    let sub = appData.subjects[s];
-                    if(!sub.active || !sub.chapters || sub.chapters.length === 0) continue;
-                    let lastCh = sub.chapters[sub.chapters.length - 1];
-                    lastCh.totalLec += val;
-                    lastCh.totalHw += val; // HW Auto Sync Rule
-                    subCount++;
-                }
-                if(subCount === 0) throw new Error("No active subjects found");
-            }, `Auto-Sync: +${val} Lec & HW to latest chapters.`);
+                ch.doneLec = ch.totalLec;
+                ch.doneDpp = ch.totalDpp;
+                ch.doneHw = ch.totalHw;
+                recordClearedDelta(clearedNow);
+            }, `⚡ Maxed Out (${clearedNow} items): ${subName} • CH-${ch.chNum} ${ch.name}`);
+            showToast(`Completed ${ch.name}!`, 'success');
+        }
+
+        function resetChapterProgress(subName, chIdx) {
+            const ch = appData.subjects[subName]?.chapters[chIdx];
+            if (!ch) return;
+            openConfirmModal(`Reset Progress for "${ch.name}"?`, 'This sets Done Lectures, DPPs, and HWs back to 0 (totals stay intact). You can Undo if needed.', () => {
+                processDataChange(() => {
+                    ch.doneLec = 0; ch.doneDpp = 0; ch.doneHw = 0;
+                }, `🔄 Reset progress: ${subName} • ${ch.name}`);
+                showToast('Chapter progress reset to 0', 'warn');
+            });
+        }
+
+        function deleteChapter(subName, chIdx) {
+            const ch = appData.subjects[subName]?.chapters[chIdx];
+            if (!ch) return;
+            openConfirmModal(`Delete "${ch.name}"?`, `Remove CH-${ch.chNum} from ${subName}. You can still Undo right after.`, () => {
+                processDataChange(() => {
+                    appData.subjects[subName].chapters.splice(chIdx, 1);
+                    if (appData.activeQuickHub[subName] >= appData.subjects[subName].chapters.length) {
+                        appData.activeQuickHub[subName] = Math.max(0, appData.subjects[subName].chapters.length - 1);
+                    }
+                }, `🗑️ Dropped Chapter: ${subName} • ${ch.name}`);
+                showToast(`Deleted ${ch.name}`, 'warn');
+            });
         }
 
         function switchQuickChapter(subName, chapterIdx) {
-            localStorage.setItem(`quickHub_${subName}_chapter`, chapterIdx);
+            const idx = parseInt(chapterIdx, 10);
+            if (isNaN(idx)) return;
+            appData.activeQuickHub[subName] = idx;
+            localStorage.setItem(`quickHub_${subName}_chapter`, String(idx));
+            if (!isViewerMode) localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            renderDashboard();
+        }
+
+        function runDailyAutoPreset() {
+            const val = Math.max(1, parseInt(document.getElementById('daily-preset-val').value, 10) || 1);
+            const includeDpp = document.getElementById('preset-include-dpp').checked;
+            const activeSubs = Object.keys(appData.subjects).filter(s => appData.subjects[s].active && appData.subjects[s].chapters.length > 0);
+            if (activeSubs.length === 0) {
+                showToast('No active subjects with chapters found.', 'error');
+                return;
+            }
+            openConfirmModal(
+                `Auto-Add +${val} Class${val > 1 ? 'es' : ''}?`,
+                `Adds +${val} Lecture(s)${appData.settings.autoSyncHwOnLec ? ' + HW(s)' : ''}${includeDpp ? ' + DPP(s)' : ''} to the selected chapter of ${activeSubs.length} active subject(s).`,
+                () => {
+                    processDataChange(() => {
+                        activeSubs.forEach(s => {
+                            const sub = appData.subjects[s];
+                            const idx = getSelectedChapterIndex(s);
+                            const targetCh = sub.chapters[idx] || sub.chapters[sub.chapters.length - 1];
+                            targetCh.totalLec += val;
+                            if (appData.settings.autoSyncHwOnLec) targetCh.totalHw += val;
+                            if (includeDpp) targetCh.totalDpp += val;
+                        });
+                    }, `⚡ Auto-Added +${val} Lec${includeDpp ? ' & DPP' : ''} across ${activeSubs.length} active subjects`);
+                    showToast(`Injected +${val} class(es) to active subjects`, 'success');
+                }
+            );
+        }
+
+        function checkAutoDailyEngine() {
+            if (!appData.settings.autoDailySchedule || isViewerMode) return;
+            const todayStr = new Date().toDateString();
+            if (appData.lastUpdatedDate === todayStr) return;
+            const day = new Date().getDay(); // 0 = Sunday
+            if (day !== 0) {
+                const activeSubs = Object.keys(appData.subjects).filter(s => appData.subjects[s].active && appData.subjects[s].chapters.length > 0);
+                if (activeSubs.length > 0) {
+                    activeSubs.forEach(s => {
+                        const sub = appData.subjects[s];
+                        const idx = getSelectedChapterIndex(s);
+                        const targetCh = sub.chapters[idx] || sub.chapters[sub.chapters.length - 1];
+                        targetCh.totalLec += 1;
+                        if (appData.settings.autoSyncHwOnLec) targetCh.totalHw += 1;
+                    });
+                    const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    appData.logs.unshift({ date: stamp, text: `🗓️ Mon–Sat Auto-Schedule: +1 class added to ${activeSubs.length} subjects`, type: 'action' });
+                }
+            }
+            appData.lastUpdatedDate = todayStr;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        /* --- Pace & Settings Controls --- */
+        function syncPaceControlUI() {
+            const sel = document.getElementById('pace-selector');
+            const customWrap = document.getElementById('custom-pace-wrap');
+            const customIn = document.getElementById('custom-pace-input');
+            const pace = Number(appData.settings.targetPace) || 68.5;
+            const matchingOption = Array.from(sel.options).find(o => o.value !== 'custom' && Math.abs(parseFloat(o.value) - pace) < 0.01);
+            if (matchingOption) {
+                sel.value = matchingOption.value;
+                customWrap.classList.add('hidden');
+            } else {
+                sel.value = 'custom';
+                customWrap.classList.remove('hidden');
+                customIn.value = pace;
+            }
+        }
+
+        function updatePaceFromDropdown() {
+            const val = document.getElementById('pace-selector').value;
+            if (val === 'custom') {
+                document.getElementById('custom-pace-wrap').classList.remove('hidden');
+                document.getElementById('custom-pace-input').value = appData.settings.targetPace;
+                document.getElementById('custom-pace-input').focus();
+                return;
+            }
+            document.getElementById('custom-pace-wrap').classList.add('hidden');
+            processDataChange(() => {
+                appData.settings.targetPace = parseFloat(val) || 68.5;
+            }, null);
+        }
+
+        function applyCustomPace() {
+            const p = Math.max(1, parseFloat(document.getElementById('custom-pace-input').value) || 21);
+            processDataChange(() => {
+                appData.settings.targetPace = p;
+            }, null);
+        }
+
+        /* --- Modals --- */
+        function openModal(html) {
+            document.getElementById('modal-box').innerHTML = html;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+        function closeModal() {
+            document.getElementById('modal-backdrop').classList.add('hidden');
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            openModal(`
+                <h3 style="margin-bottom:10px;">${esc(title)}</h3>
+                <p style="color:var(--text-muted); font-size:0.92rem; margin:0 0 18px;">${esc(message)}</p>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button class="btn btn-small btn-ghost" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-small btn-danger" id="modal-confirm-btn">Confirm</button>
+                </div>
+            `);
+            document.getElementById('modal-confirm-btn').onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+        }
+
+        function openChapterModal(subName = null, chIdx = null) {
+            const activeSubs = Object.keys(appData.subjects);
+            if (activeSubs.length === 0) {
+                showToast('Create a subject first!', 'warn');
+                openSubjectModal();
+                return;
+            }
+            const isEdit = subName !== null && chIdx !== null && appData.subjects[subName]?.chapters[chIdx];
+            const targetSub = isEdit ? subName : (activeSubs.find(s => appData.subjects[s].active) || activeSubs[0]);
+            const ch = isEdit ? appData.subjects[subName].chapters[chIdx] : {
+                chNum: String((appData.subjects[targetSub]?.chapters.length || 0) + 1).padStart(2, '0'),
+                name: '', totalLec: 0, doneLec: 0, totalDpp: 0, doneDpp: 0, totalHw: 0, doneHw: 0, priority: 'normal', notes: ''
+            };
+
+            const subOptions = activeSubs.map(s => `<option value="${esc(s)}" ${s === targetSub ? 'selected' : ''}>${esc(s)}</option>`).join('');
+            openModal(`
+                <h3 style="margin-bottom:14px;">${isEdit ? '✏️ Edit Chapter' : '➕ Add New Chapter'}</h3>
+                <div class="modal-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="field-label">Subject</label>
+                        <select id="m-ch-sub" ${isEdit ? 'disabled' : ''}>${subOptions}</select>
+                    </div>
+                    <div>
+                        <label class="field-label">Chapter No.</label>
+                        <input type="text" id="m-ch-num" value="${esc(ch.chNum)}" placeholder="01">
+                    </div>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label class="field-label">Chapter Name</label>
+                    <input type="text" id="m-ch-name" value="${esc(ch.name)}" placeholder="e.g. Rotational Motion">
+                </div>
+                <div class="modal-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="field-label">Total Lectures</label>
+                        <input type="number" id="m-ch-tl" min="0" value="${ch.totalLec}">
+                    </div>
+                    <div>
+                        <label class="field-label">Done Lectures</label>
+                        <input type="number" id="m-ch-dl" min="0" value="${ch.doneLec}">
+                    </div>
+                    <div>
+                        <label class="field-label">Total DPPs</label>
+                        <input type="number" id="m-ch-td" min="0" value="${ch.totalDpp}">
+                    </div>
+                    <div>
+                        <label class="field-label">Done DPPs</label>
+                        <input type="number" id="m-ch-dd" min="0" value="${ch.doneDpp}">
+                    </div>
+                    <div>
+                        <label class="field-label">Total HWs</label>
+                        <input type="number" id="m-ch-th" min="0" value="${ch.totalHw}">
+                    </div>
+                    <div>
+                        <label class="field-label">Done HWs</label>
+                        <input type="number" id="m-ch-dh" min="0" value="${ch.doneHw}">
+                    </div>
+                </div>
+                <div class="modal-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="field-label">Priority Tag</label>
+                        <select id="m-ch-prio">
+                            <option value="normal" ${ch.priority==='normal'?'selected':''}>Normal</option>
+                            <option value="high" ${ch.priority==='high'?'selected':''}>🔥 High Weightage / Urgent</option>
+                            <option value="revision" ${ch.priority==='revision'?'selected':''}>🔁 Needs Revision</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Notes (Optional)</label>
+                        <input type="text" id="m-ch-notes" value="${esc(ch.notes)}" placeholder="e.g. Solve 2023 PYQs">
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+                    <button class="btn btn-small btn-ghost" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-small btn-success" id="m-ch-save">${isEdit ? 'Save Changes' : 'Add Chapter'}</button>
+                </div>
+            `);
+
+            // Auto-mirror Total HW when Total Lec changes for new chapters
+            if (!isEdit) {
+                const tlEl = document.getElementById('m-ch-tl');
+                const thEl = document.getElementById('m-ch-th');
+                let thTouched = false;
+                thEl.addEventListener('input', () => { thTouched = true; });
+                tlEl.addEventListener('input', () => {
+                    if (!thTouched && appData.settings.autoSyncHwOnLec) thEl.value = tlEl.value;
+                });
+            }
+
+            document.getElementById('m-ch-save').onclick = () => {
+                const sub = document.getElementById('m-ch-sub').value;
+                const name = document.getElementById('m-ch-name').value.trim();
+                if (!name) { showToast('Please enter a chapter name', 'error'); return; }
+                const chNum = document.getElementById('m-ch-num').value.trim() || '01';
+                const tL = Math.max(0, parseInt(document.getElementById('m-ch-tl').value, 10) || 0);
+                const dL = Math.min(tL, Math.max(0, parseInt(document.getElementById('m-ch-dl').value, 10) || 0));
+                const tD = Math.max(0, parseInt(document.getElementById('m-ch-td').value, 10) || 0);
+                const dD = Math.min(tD, Math.max(0, parseInt(document.getElementById('m-ch-dd').value, 10) || 0));
+                const tH = Math.max(0, parseInt(document.getElementById('m-ch-th').value, 10) || 0);
+                const dH = Math.min(tH, Math.max(0, parseInt(document.getElementById('m-ch-dh').value, 10) || 0));
+                const priority = document.getElementById('m-ch-prio').value;
+                const notes = document.getElementById('m-ch-notes').value.trim();
+
+                processDataChange(() => {
+                    const entry = { chNum, name, totalLec: tL, doneLec: dL, totalDpp: tD, doneDpp: dD, totalHw: tH, doneHw: dH, priority, notes };
+                    if (isEdit) {
+                        appData.subjects[subName].chapters[chIdx] = entry;
+                    } else {
+                        appData.subjects[sub].chapters.push(entry);
+                        appData.activeQuickHub[sub] = appData.subjects[sub].chapters.length - 1;
+                    }
+                }, `${isEdit ? '✏️ Edited' : '➕ Added'} Chapter: ${sub} • CH-${chNum} ${name}`);
+
+                closeModal();
+                showToast(`${isEdit ? 'Updated' : 'Added'} ${name}`, 'success');
+            };
+        }
+
+        function openSubjectModal(existingSub = null) {
+            const isEdit = existingSub !== null && appData.subjects[existingSub];
+            const sub = isEdit ? appData.subjects[existingSub] : {
+                active: true,
+                color: SUBJECT_COLORS[Object.keys(appData.subjects).length % SUBJECT_COLORS.length],
+                hwHours: appData.settings.defaultHwHours,
+                chapters: []
+            };
+
+            openModal(`
+                <h3 style="margin-bottom:14px;">${isEdit ? `⚙️ Manage Subject: ${esc(existingSub)}` : '➕ Add New Subject'}</h3>
+                <div style="margin-bottom:12px;">
+                    <label class="field-label">Subject Name</label>
+                    <input type="text" id="m-sub-name" value="${esc(existingSub || '')}" placeholder="e.g. Organic Chemistry or DSA">
+                </div>
+                <div class="modal-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="field-label">Accent Color</label>
+                        <input type="color" id="m-sub-color" value="${esc(sub.color || '#bb86fc')}" style="height:40px; padding:4px; width:100%; background:var(--bg-elevated); border:1px solid var(--border); border-radius:8px;">
+                    </div>
+                    <div>
+                        <label class="field-label">Hours per HW Sheet</label>
+                        <input type="number" id="m-sub-hw" step="0.25" min="0" value="${sub.hwHours ?? 1.0}">
+                    </div>
+                </div>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem; margin-bottom:16px;">
+                    <input type="checkbox" id="m-sub-active" style="width:auto;" ${sub.active ? 'checked' : ''}>
+                    Active in Dashboard &amp; Quick Hub
+                </label>
+                <div style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;">
+                    ${isEdit ? `<button class="btn btn-small btn-danger" id="m-sub-delete">🗑️ Delete Subject</button>` : '<span></span>'}
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-small btn-ghost" onclick="closeModal()">Cancel</button>
+                        <button class="btn btn-small btn-success" id="m-sub-save">${isEdit ? 'Save Subject' : 'Create Subject'}</button>
+                    </div>
+                </div>
+            `);
+
+            if (isEdit) {
+                document.getElementById('m-sub-delete').onclick = () => {
+                    openConfirmModal(`Delete Subject "${existingSub}"?`, 'This removes the subject and all its chapters. You can Undo right after.', () => {
+                        processDataChange(() => {
+                            delete appData.subjects[existingSub];
+                            delete appData.activeQuickHub[existingSub];
+                        }, `🗑️ Deleted Subject: ${existingSub}`);
+                        showToast(`Deleted ${existingSub}`, 'warn');
+                    });
+                };
+            }
+
+            document.getElementById('m-sub-save').onclick = () => {
+                const newName = document.getElementById('m-sub-name').value.trim();
+                if (!newName) { showToast('Subject name cannot be empty', 'error'); return; }
+                if ((!isEdit || newName !== existingSub) && appData.subjects[newName]) {
+                    showToast('A subject with that name already exists', 'error'); return;
+                }
+                const color = document.getElementById('m-sub-color').value;
+                const hwHours = Math.max(0, parseFloat(document.getElementById('m-sub-hw').value) || 0.5);
+                const active = document.getElementById('m-sub-active').checked;
+
+                processDataChange(() => {
+                    if (isEdit && newName !== existingSub) {
+                        const rebuilt = {};
+                        for (const k in appData.subjects) {
+                            if (k === existingSub) {
+                                rebuilt[newName] = { ...appData.subjects[k], color, hwHours, active };
+                            } else {
+                                rebuilt[k] = appData.subjects[k];
+                            }
+                        }
+                        appData.subjects = rebuilt;
+                        if (appData.activeQuickHub[existingSub] !== undefined) {
+                            appData.activeQuickHub[newName] = appData.activeQuickHub[existingSub];
+                            delete appData.activeQuickHub[existingSub];
+                        }
+                    } else if (isEdit) {
+                        appData.subjects[existingSub].color = color;
+                        appData.subjects[existingSub].hwHours = hwHours;
+                        appData.subjects[existingSub].active = active;
+                    } else {
+                        appData.subjects[newName] = { active, color, hwHours, chapters: [] };
+                    }
+                }, `${isEdit ? '⚙️ Updated' : '➕ Created'} Subject: ${newName}`);
+
+                closeModal();
+                showToast(`${isEdit ? 'Updated' : 'Created'} ${newName}`, 'success');
+            };
+        }
+
+        function openDailyTaskModal() {
+            const subs = Object.keys(appData.subjects);
+            const subOpts = subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('') + `<option value="__custom__">Custom / Other (Mock Test, Revision...)</option>`;
+
+            openModal(`
+                <h3 style="margin-bottom:14px;">📅 Add to Today's Live Queue</h3>
+                <div style="margin-bottom:12px;">
+                    <label class="field-label">Subject / Category</label>
+                    <select id="dt-sub">${subOpts}</select>
+                </div>
+                <div id="dt-linked-ch-wrap" style="margin-bottom:12px;">
+                    <label class="field-label">Chapter</label>
+                    <select id="dt-ch-select"></select>
+                </div>
+                <div id="dt-custom-wrap" class="hidden" style="margin-bottom:12px;">
+                    <label class="field-label">Custom Subject &amp; Topic</label>
+                    <input type="text" id="dt-custom-sub" placeholder="Subject (e.g. Full Test)" style="margin-bottom:8px;">
+                    <input type="text" id="dt-custom-topic" placeholder="Task (e.g. AITS Paper 1 + Analysis)">
+                </div>
+                <label id="dt-sync-wrap" style="display:flex; align-items:center; gap:8px; font-size:0.86rem; cursor:pointer; margin-bottom:16px;">
+                    <input type="checkbox" id="dt-sync-chapter" style="width:auto;" checked>
+                    Sync checkboxes directly with chapter's Done count
+                </label>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button class="btn btn-small btn-ghost" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-small btn-success" id="dt-save-btn">Add to Queue</button>
+                </div>
+            `);
+
+            const subSel = document.getElementById('dt-sub');
+            const chSel = document.getElementById('dt-ch-select');
+            const linkedWrap = document.getElementById('dt-linked-ch-wrap');
+            const customWrap = document.getElementById('dt-custom-wrap');
+            const syncWrap = document.getElementById('dt-sync-wrap');
+
+            function populateChapters() {
+                const v = subSel.value;
+                if (v === '__custom__') {
+                    linkedWrap.classList.add('hidden');
+                    syncWrap.classList.add('hidden');
+                    customWrap.classList.remove('hidden');
+                } else {
+                    linkedWrap.classList.remove('hidden');
+                    syncWrap.classList.remove('hidden');
+                    customWrap.classList.add('hidden');
+                    const chs = appData.subjects[v]?.chapters || [];
+                    chSel.innerHTML = chs.length
+                        ? chs.map((c, i) => `<option value="${i}">CH-${esc(c.chNum)}: ${esc(c.name)}</option>`).join('')
+                        : `<option value="-1">No chapters yet</option>`;
+                    if (chs.length) chSel.value = String(getSelectedChapterIndex(v));
+                }
+            }
+            subSel.onchange = populateChapters;
+            populateChapters();
+
+            document.getElementById('dt-save-btn').onclick = () => {
+                const v = subSel.value;
+                let task;
+                if (v === '__custom__') {
+                    const cs = document.getElementById('dt-custom-sub').value.trim() || 'General';
+                    const ct = document.getElementById('dt-custom-topic').value.trim();
+                    if (!ct) { showToast('Enter a task description', 'error'); return; }
+                    task = { id: Date.now() + Math.random(), subject: cs, chapter: ct, lec: false, dpp: false, hw: false, linkedIdx: null };
+                } else {
+                    const idx = parseInt(chSel.value, 10);
+                    const ch = appData.subjects[v]?.chapters[idx];
+                    const sync = document.getElementById('dt-sync-chapter').checked;
+                    task = {
+                        id: Date.now() + Math.random(),
+                        subject: v,
+                        chapter: ch ? `CH-${ch.chNum}: ${ch.name}` : 'General Study',
+                        lec: false, dpp: false, hw: false,
+                        linkedSub: sync && ch ? v : null,
+                        linkedChName: sync && ch ? ch.name : null
+                    };
+                }
+                processDataChange(() => {
+                    appData.dailyTasks.unshift(task);
+                }, `📅 Queued Task: ${task.subject} • ${task.chapter}`);
+                closeModal();
+                showToast('Added to Today\'s Queue', 'success');
+            };
+        }
+
+        function openSettingsModal() {
+            const s = appData.settings;
+            openModal(`
+                <h3 style="margin-bottom:14px;">⚙️ Studio Settings &amp; Study Engine</h3>
+
+                <div class="modal-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="field-label">UI Theme</label>
+                        <select id="s-theme">
+                            <option value="midnight" ${s.theme==='midnight'?'selected':''}>Midnight Violet (Default)</option>
+                            <option value="amoled" ${s.theme==='amoled'?'selected':''}>AMOLED Pure Black</option>
+                            <option value="emerald" ${s.theme==='emerald'?'selected':''}>Emerald Focus</option>
+                            <option value="sunset" ${s.theme==='sunset'?'selected':''}>Warm Sunset</option>
+                            <option value="light" ${s.theme==='light'?'selected':''}>Clean Light Mode</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Pace Calculation Mode</label>
+                        <select id="s-pace-mode">
+                            <option value="net" ${s.paceMode==='net'?'selected':''}>Live Batch (Subtracts Incoming Load)</option>
+                            <option value="pure" ${s.paceMode==='pure'?'selected':''}>Self-Paced (Pure Backlog / Target Hrs)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="field-label">Lecture Length (hrs)</label>
+                        <input type="number" id="s-lec-hrs" step="0.25" min="0.25" value="${s.lecHours}">
+                    </div>
+                    <div>
+                        <label class="field-label">Playback Speed (e.g. 1.5x)</label>
+                        <input type="number" id="s-speed" step="0.25" min="0.5" max="3" value="${s.playbackSpeed}">
+                    </div>
+                    <div>
+                        <label class="field-label">DPP Time (hrs)</label>
+                        <input type="number" id="s-dpp-hrs" step="0.25" min="0" value="${s.dppHours}">
+                    </div>
+                    <div>
+                        <label class="field-label">Default HW Time (hrs)</label>
+                        <input type="number" id="s-hw-hrs" step="0.25" min="0" value="${s.defaultHwHours}">
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+                    <label class="field-label" style="color:var(--accent);">Weekly Incoming Live Load (For Live Batch Mode)</label>
+                    <div class="modal-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div>
+                            <label class="field-label">Lecs / Wk</label>
+                            <input type="number" id="s-in-lec" min="0" value="${s.incomingLecPerWk}">
+                        </div>
+                        <div>
+                            <label class="field-label">DPPs / Wk</label>
+                            <input type="number" id="s-in-dpp" min="0" value="${s.incomingDppPerWk}">
+                        </div>
+                        <div>
+                            <label class="field-label">HWs / Wk</label>
+                            <input type="number" id="s-in-hw" min="0" value="${s.incomingHwPerWk}">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; font-size:0.86rem;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="s-sync-hw" style="width:auto;" ${s.autoSyncHwOnLec?'checked':''}>
+                        Auto-add +1 HW whenever +1 Lecture is added
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="s-auto-daily" style="width:auto;" ${s.autoDailySchedule?'checked':''}>
+                        Auto-inject +1 class Mon–Sat on first open each day
+                    </label>
+                </div>
+
+                <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:14px;">
+                    <label class="field-label">Load Starter Batch Template (Replaces Subjects)</label>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <select id="s-template-select" style="flex:1;">
+                            <option value="jee_pcm">JEE (Physics, Maths, Chemistry)</option>
+                            <option value="jee_5sub">JEE 5-Subject (Phy, Maths, PC, OC, IOC)</option>
+                            <option value="neet">NEET (Physics, Chemistry, Botany, Zoology)</option>
+                            <option value="empty">Minimal Custom Workspace</option>
+                        </select>
+                        <button class="btn btn-small btn-danger" onclick="applyBatchTemplate()">Load Template</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button class="btn btn-small btn-ghost" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-small btn-success" id="s-save-btn">Save Settings</button>
+                </div>
+            `);
+
+            document.getElementById('s-save-btn').onclick = () => {
+                processDataChange(() => {
+                    appData.settings.theme = document.getElementById('s-theme').value;
+                    appData.settings.paceMode = document.getElementById('s-pace-mode').value;
+                    appData.settings.lecHours = Math.max(0.25, parseFloat(document.getElementById('s-lec-hrs').value) || 2.0);
+                    appData.settings.playbackSpeed = Math.min(3, Math.max(0.5, parseFloat(document.getElementById('s-speed').value) || 1.0));
+                    appData.settings.dppHours = Math.max(0, parseFloat(document.getElementById('s-dpp-hrs').value) || 0.5);
+                    appData.settings.defaultHwHours = Math.max(0, parseFloat(document.getElementById('s-hw-hrs').value) || 1.0);
+                    appData.settings.incomingLecPerWk = Math.max(0, parseInt(document.getElementById('s-in-lec').value, 10) || 0);
+                    appData.settings.incomingDppPerWk = Math.max(0, parseInt(document.getElementById('s-in-dpp').value, 10) || 0);
+                    appData.settings.incomingHwPerWk = Math.max(0, parseInt(document.getElementById('s-in-hw').value, 10) || 0);
+                    appData.settings.autoSyncHwOnLec = document.getElementById('s-sync-hw').checked;
+                    appData.settings.autoDailySchedule = document.getElementById('s-auto-daily').checked;
+                }, '⚙️ Updated Studio & Pace Engine Settings');
+                closeModal();
+                showToast('Settings saved', 'success');
+            };
+        }
+
+        function applyBatchTemplate() {
+            const key = document.getElementById('s-template-select').value;
+            if (!TEMPLATES[key]) return;
+            openConfirmModal('Replace Current Subjects?', 'This loads the selected template subjects & sample chapters. Your previous state remains in Undo history.', () => {
+                processDataChange(() => {
+                    appData.subjects = deepClone(TEMPLATES[key]);
+                    appData.activeQuickHub = {};
+                }, `📦 Loaded Batch Template: ${key}`);
+                showToast('Batch template loaded', 'success');
+            });
+        }
+
+        /* --- Daily Tasks & Logs --- */
+        function toggleTaskField(taskId, field) {
+            const task = appData.dailyTasks.find(t => t.id === taskId);
+            if (!task) return;
+            processDataChange(() => {
+                task[field] = !task[field];
+                if (task.linkedSub && task.linkedChName && appData.subjects[task.linkedSub]) {
+                    const ch = appData.subjects[task.linkedSub].chapters.find(c => c.name === task.linkedChName);
+                    if (ch) {
+                        const map = { lec: ['doneLec', 'totalLec'], dpp: ['doneDpp', 'totalDpp'], hw: ['doneHw', 'totalHw'] };
+                        const [doneKey, totalKey] = map[field];
+                        if (task[field]) {
+                            ch[doneKey]++;
+                            if (ch[doneKey] > ch[totalKey]) ch[totalKey] = ch[doneKey];
+                            recordClearedDelta(1);
+                        } else {
+                            ch[doneKey] = Math.max(0, ch[doneKey] - 1);
+                        }
+                    }
+                } else if (task[field]) {
+                    recordClearedDelta(1);
+                }
+            }, null);
+        }
+
+        function cancelDailyTask(taskId) {
+            processDataChange(() => {
+                appData.dailyTasks = appData.dailyTasks.filter(t => t.id !== taskId);
+            }, null);
+        }
+
+        function clearCompletedDailyTasks() {
+            const hasDone = appData.dailyTasks.some(t => t.lec && t.dpp && t.hw);
+            if (!hasDone) { showToast('No fully completed tasks to clear', 'info'); return; }
+            processDataChange(() => {
+                appData.dailyTasks = appData.dailyTasks.filter(t => !(t.lec && t.dpp && t.hw));
+            }, '🧹 Cleared completed tasks from Today\'s Queue');
+        }
+
+        function saveDailyLog() {
+            const el = document.getElementById('daily-thought-input');
+            const val = el.value.trim();
+            if (!val) { showToast('Write a note before committing', 'warn'); return; }
+            const tag = document.getElementById('log-tag-select').value;
+            const now = new Date();
+            const stamp = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' +
+                now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            processDataChange(() => {
+                appData.logs.unshift({ date: stamp, text: `${tag}: ${val}`, type: 'note' });
+            }, null);
+            el.value = '';
+            showToast('Log entry saved', 'success');
+        }
+
+        function deleteLogEntry(idx) {
+            processDataChange(() => {
+                appData.logs.splice(idx, 1);
+            }, null);
+        }
+
+        function clearAllLogs() {
+            if (appData.logs.length === 0) return;
+            openConfirmModal('Clear All Historical Logs?', 'Removes all log entries from history (can be Undone).', () => {
+                processDataChange(() => { appData.logs = []; }, null);
+                showToast('Logs cleared', 'warn');
+            });
+        }
+
+        function setLogFilter(mode, btn) {
+            logFilter = mode;
+            btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderDashboard();
+        }
+
+        function setChapterFilter(mode, btn) {
+            chapterFilter = mode;
+            btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderDashboard();
         }
 
         function toggleAdvancedSettings() {
@@ -358,398 +1789,703 @@
             document.getElementById('adv-toggle-icon').innerText = isAdvancedOpen ? '▼' : '▶';
         }
 
-        function maxOutChapter(subName, chIndex) {
-            let ch = appData.subjects[subName].chapters[chIndex];
-            processDataChange(() => {
-                ch.doneLec = ch.totalLec; ch.doneDpp = ch.totalDpp; ch.doneHw = ch.totalHw;
-            }, `⚡ Maxed Out: ${subName} - ${ch.name}`);
+        function toggleArchiveDisplay() {
+            showArchive = !showArchive;
+            document.getElementById('completed-chapters-container').classList.toggle('hidden', !showArchive);
         }
 
-        function inlineEditChapterData(subName, chIndex) {
-            let ch = appData.subjects[subName].chapters[chIndex];
-            let chNum = prompt("Modify Chapter Number (e.g. 05):", ch.chNum || String(chIndex + 1).padStart(2, '0')); if (chNum === null) return;
-            let name = prompt("Modify Chapter Name:", ch.name); if (name === null) return;
-            
-            let tL = prompt("Total Released Lectures:", ch.totalLec); if (tL === null) return;
-            let dL = prompt("Done/Watched Lectures:", ch.doneLec); if (dL === null) return;
-            
-            let tD = prompt("Total Released DPPs:", ch.totalDpp); if (tD === null) return;
-            let dD = prompt("Done/Solved DPPs:", ch.doneDpp); if (dD === null) return;
-            
-            // NO HW PROMPTS - Auto Syncing applied here
-            let parsedTL = Math.max(0, parseInt(tL) || 0);
-
-            processDataChange(() => {
-                ch.chNum = chNum.trim() || ch.chNum;
-                ch.name = name.trim() || ch.name;
-                ch.totalLec = parsedTL; ch.doneLec = Math.max(0, parseInt(dL) || 0);
-                ch.totalDpp = Math.max(0, parseInt(tD) || 0); ch.doneDpp = Math.max(0, parseInt(dD) || 0);
-                
-                // Auto sync HW based on Lec
-                ch.totalHw = parsedTL; 
-                if (ch.doneHw > parsedTL) ch.doneHw = parsedTL; // Cap doneHw if total shrunk
-                
-                if (ch.doneLec > ch.totalLec) ch.totalLec = ch.doneLec;
-                if (ch.doneDpp > ch.totalDpp) ch.totalDpp = ch.doneDpp;
-            }, `Edited: ${subName} - CH-${ch.chNum}`);
+        /* --- UTF-8 Safe Base64 & JSON File Backup --- */
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin);
+        }
+        function base64ToUtf8(b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder().decode(bytes);
         }
 
-        function inlineDeleteChapterRow(subName, chIndex) {
-            let ch = appData.subjects[subName].chapters[chIndex];
-            if (confirm(`⚠️ Permanently delete "${ch.name}"?`)) {
-                processDataChange(() => { appData.subjects[subName].chapters.splice(chIndex, 1); }, `Deleted: ${subName} - ${ch.name}`);
+        function exportStateMatrix() {
+            const encoded = utf8ToBase64(JSON.stringify(appData));
+            const box = document.getElementById('system-backup-io');
+            box.value = encoded;
+            box.select();
+            if (navigator.clipboard) navigator.clipboard.writeText(encoded).catch(() => {});
+            showToast('Exported UTF-8 backup string & copied!', 'success');
+        }
+
+        function importStateMatrix() {
+            const raw = document.getElementById('system-backup-io').value.trim();
+            if (!raw) { showToast('Paste a backup string or JSON first', 'warn'); return; }
+            try {
+                let parsed;
+                if (raw.startsWith('{')) {
+                    parsed = JSON.parse(raw);
+                } else {
+                    try { parsed = JSON.parse(base64ToUtf8(raw)); }
+                    catch (_) { parsed = JSON.parse(atob(raw)); }
+                }
+                if (!parsed || !parsed.subjects) throw new Error('Invalid structure');
+                processDataChange(() => { appData = migrateAppData(parsed); }, '💾 Imported Backup State');
+                showToast('Backup restored successfully!', 'success');
+            } catch (e) {
+                showToast('Invalid backup string format', 'error');
             }
         }
 
-        function createNewChapterInline() {
-            let subOptions = Object.keys(appData.subjects).filter(s => appData.subjects[s].active).join(", ");
-            let subSelect = prompt(`Choose subject:\n(${subOptions})`, activeQuickTab);
-            if (!subSelect || !appData.subjects[subSelect]) return alert("Invalid subject.");
-            
-            let chNum = prompt("Enter Chapter Number (e.g. 05):", String(appData.subjects[subSelect].chapters.length + 1).padStart(2, '0'));
-            if (chNum === null) return;
-            
-            let name = prompt("Enter Chapter Name:"); if (!name) return;
-            
-            processDataChange(() => {
-                // HW initializes at 0, syncs automatically when Lec is incremented
-                appData.subjects[subSelect].chapters.push({ chNum: chNum.trim(), name: name.trim(), totalLec: 0, doneLec: 0, totalDpp: 0, doneDpp: 0, totalHw: 0, doneHw: 0 });
-            }, `Added Fast Node: ${subSelect} - CH-${chNum}`);
+        function downloadJsonBackup() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backlog-killer-backup-${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded JSON backup file', 'success');
         }
 
-        function addChapterFromAdvanced(subName) {
-            let chNum = prompt("Enter Chapter Number (e.g. 04):", String(appData.subjects[subName].chapters.length + 1).padStart(2, '0'));
-            if (chNum === null) return;
-            
-            let name = prompt(`Enter NEW chapter name for ${subName}:`);
-            if (!name) return;
-            
-            let tL = parseInt(prompt("Enter TOTAL Lectures released so far:", "0")) || 0;
-            let dL = parseInt(prompt("Enter Lectures DONE/WATCHED:", "0")) || 0;
-            let tD = parseInt(prompt("Enter TOTAL DPPs released so far:", "0")) || 0;
-            let dD = parseInt(prompt("Enter DPPs DONE/SOLVED:", "0")) || 0;
-            
-            // NO HW PROMPTS - Auto Sync System
-            let tH = tL; // HW given perfectly matches Lectures taken
-            let dH = 0;  // Assume HW is backlogged initially
-
-            processDataChange(() => {
-                appData.subjects[subName].chapters.push({
-                    chNum: chNum.trim(),
-                    name: name.trim(),
-                    totalLec: Math.max(0, tL), doneLec: Math.max(0, dL),
-                    totalDpp: Math.max(0, tD), doneDpp: Math.max(0, dD),
-                    totalHw: Math.max(0, tH), doneHw: Math.max(0, dH)
-                });
-            }, `Added Chapter: ${subName} - CH-${chNum}`);
+        function uploadJsonBackup(ev) {
+            const file = ev.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result));
+                    if (!parsed || !parsed.subjects) throw new Error('Invalid');
+                    processDataChange(() => { appData = migrateAppData(parsed); }, `📂 Loaded JSON file: ${file.name}`);
+                    showToast('Backup file imported!', 'success');
+                } catch (e) {
+                    showToast('Could not parse JSON backup file', 'error');
+                }
+            };
+            reader.readAsText(file);
+            ev.target.value = '';
         }
 
-        // --- Cloud Sync API Methods ---
+        /* --- Cloud Sync (JSONBin.io) --- */
+        function setCloudBadge(text, cls = 'badge-accent') {
+            const b = document.getElementById('cloud-sync-badge');
+            b.className = `badge ${cls}`;
+            b.textContent = text;
+        }
+
         async function pushToCloud() {
             const apiKey = document.getElementById('cloud-api-key').value.trim();
             const binId = document.getElementById('cloud-bin-id').value.trim();
-            if(!apiKey || !binId) return alert("Please enter both Bin ID and API Key.");
-            
-            localStorage.setItem('bk_cloud_api', apiKey); localStorage.setItem('bk_cloud_bin', binId);
-            const btn = event.target; btn.innerText = "⏳ Pushing...";
-            
+            if (!apiKey || !binId) {
+                showToast('Enter both Bin ID and Master API Key', 'warn');
+                return;
+            }
+            localStorage.setItem('bk_cloud_api', apiKey);
+            localStorage.setItem('bk_cloud_bin', binId);
+            const btn = document.getElementById('push-cloud-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Pushing...';
             try {
-                let res = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json', 'X-Master-Key': apiKey },
                     body: JSON.stringify(appData)
                 });
-                if(res.ok) { alert("✅ Matrix State Successfully Synced to Cloud!"); } 
-                else { alert("❌ Failed to push. Check your credentials."); }
-            } catch(e) { alert("🌐 Network Error. Check your connection."); }
-            btn.innerText = "☁️ Push (Save) to Cloud";
+                if (res.ok) {
+                    setCloudBadge(`Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, 'badge-success');
+                    showToast('Cloud sync push successful!', 'success');
+                } else {
+                    setCloudBadge('Push Failed', 'badge-high');
+                    showToast(`Cloud push failed (${res.status}). Check key & Bin ID.`, 'error');
+                }
+            } catch (e) {
+                showToast('Network error reaching JSONBin.io', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '☁️ Push to Cloud';
+            }
         }
 
-        async function pullFromCloud() {
+        async function pullFromCloud(silent = false) {
             const apiKey = document.getElementById('cloud-api-key').value.trim();
             const binId = document.getElementById('cloud-bin-id').value.trim();
-            if(!apiKey || !binId) return alert("Please enter both Bin ID and API Key.");
-            
-            localStorage.setItem('bk_cloud_api', apiKey); localStorage.setItem('bk_cloud_bin', binId);
-            const btn = event.target; btn.innerText = "⏳ Pulling...";
-            
+            if (!binId || !apiKey) {
+                if (!silent) showToast('Enter Bin ID and API/Access Key to pull', 'warn');
+                return;
+            }
+            if (!isViewerMode) {
+                localStorage.setItem('bk_cloud_api', apiKey);
+                localStorage.setItem('bk_cloud_bin', binId);
+            }
+            const btn = document.getElementById('pull-cloud-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Pulling...';
+            const headerName = apiKey.startsWith('$2') ? 'X-Master-Key' : 'X-Access-Key';
             try {
-                let res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
-                    headers: { 'X-Master-Key': apiKey }
+                // Try X-Master-Key first; if 401/403 and looks like access key, fallback
+                let res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+                    headers: { [headerName]: apiKey }
                 });
-                if(res.ok) {
-                    let data = await res.json();
-                    if(data.record && data.record.subjects) {
-                        processDataChange(() => { appData = data.record; }, "📥 Pulled state from Cloud.");
-                        alert("✅ Cloud Data Successfully Loaded!");
-                    } else { alert("❌ Format mismatch in cloud data."); }
-                } else { alert("❌ Failed to pull. Check your credentials."); }
-            } catch(e) { alert("🌐 Network Error. Check your connection."); }
-            btn.innerText = "📥 Pull (Load) from Cloud";
-        }
-
-        function clearAllLogs() { if(confirm("Wipe logs history entries?")) processDataChange(() => { appData.logs = []; }, "Clear Logs."); }
-        function saveDailyLog() { const el = document.getElementById('daily-thought-input'); if(!el.value.trim()) return; processDataChange(() => { appData.logs.unshift({ date: new Date().toLocaleDateString(), text: `📝 Note: ${el.value.trim()}` }); }, null); el.value = ''; }
-        function toggleArchiveDisplay() { showArchive = !showArchive; document.getElementById('completed-chapters-container').classList.toggle('hidden', !showArchive); }
-        function exportStateMatrix() { document.getElementById('system-backup-io').value = btoa(JSON.stringify(appData)); }
-        function importStateMatrix() {
-            try { let verifiedData = JSON.parse(atob(document.getElementById('system-backup-io').value.trim()));
-                if(verifiedData.subjects) { processDataChange(() => { appData = verifiedData; }, "Import Complete."); alert("System Metrics Loaded."); }
-            } catch(err) { alert("Parsing Structure Exception Encountered."); }
-        }
-
-        function forceAddDailyPrompt() {
-            let phrase = prompt("Subject Name (e.g. Physics):", ""); if (!phrase || !phrase.trim()) return;
-            let chapterName = prompt("Chapter/Topic Name:", ""); if (!chapterName || !chapterName.trim()) return;
-            processDataChange(() => { appData.dailyTasks.unshift({ id: Date.now(), subject: phrase.trim(), chapter: chapterName.trim(), lec: false, dpp: false, hw: false }); }, `Added Tracker: ${phrase.trim()}`);
-        }
-        function toggleTaskField(taskId, field) { processDataChange(() => { const task = appData.dailyTasks.find(t => t.id === taskId); if (task) task[field] = !task[field]; }, null); }
-        function cancelDailyTask(taskId) { if (confirm("Drop daily checklist tracking node?")) processDataChange(() => { appData.dailyTasks = appData.dailyTasks.filter(t => t.id !== taskId); }, null); }
-
-        // --- DASHBOARD UI GENERATION MOTOR ENGINE ---
-        function renderDashboard() {
-            let totalItemsCount=0, doneItemsCount=0, backlogLecCount=0, backlogDppCount=0, backlogHwCount=0, archiveCount=0;
-            let hwTimeSum = 0, dailyTaskHwTimeSum = 0;
-            
-            let chContainer = document.getElementById('chapterwise-container');
-            let archiveContainer = document.getElementById('completed-chapters-container');
-            let quickHub = document.getElementById('quick-subject-panel-content');
-            
-            chContainer.innerHTML = ''; archiveContainer.innerHTML = ''; quickHub.innerHTML = '';
-
-            let activeSubjects = Object.keys(appData.subjects).filter(s => appData.subjects[s].active);
-            let quickHubHTML = '';
-            
-            activeSubjects.forEach(subName => {
-                let sub = appData.subjects[subName];
-                if (!sub.chapters || sub.chapters.length === 0) return;
-                
-                let selectedChIdx = localStorage.getItem(`quickHub_${subName}_chapter`) ? parseInt(localStorage.getItem(`quickHub_${subName}_chapter`)) : sub.chapters.length - 1;
-                if (selectedChIdx >= sub.chapters.length || selectedChIdx < 0) {
-                    selectedChIdx = sub.chapters.length - 1;
-                    for (let i = sub.chapters.length - 1; i >= 0; i--) {
-                        let targetCh = sub.chapters[i];
-                        if ((targetCh.totalLec - targetCh.doneLec) > 0 || (targetCh.totalDpp - targetCh.doneDpp) > 0 || (targetCh.totalHw - targetCh.doneHw) > 0) {
-                            selectedChIdx = i; break;
+                if (!res.ok && headerName === 'X-Master-Key') {
+                    res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+                        headers: { 'X-Access-Key': apiKey }
+                    });
+                }
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.record && data.record.subjects) {
+                        if (isViewerMode) {
+                            appData = migrateAppData(data.record);
+                            applyTheme(appData.settings.theme);
+                            syncPaceControlUI();
+                            renderDashboard();
+                        } else {
+                            processDataChange(() => { appData = migrateAppData(data.record); }, '📥 Pulled state from Cloud');
                         }
+                        setCloudBadge(`Loaded ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, 'badge-success');
+                        if (!silent) showToast('Cloud data loaded!', 'success');
+                    } else {
+                        if (!silent) showToast('Unexpected cloud data format', 'error');
+                    }
+                } else {
+                    setCloudBadge('Pull Failed', 'badge-high');
+                    if (!silent) showToast(`Pull failed (${res.status}). Check Bin ID & Key.`, 'error');
+                }
+            } catch (e) {
+                if (!silent) showToast('Network error reaching JSONBin.io', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📥 Pull from Cloud';
+            }
+        }
+
+        function copyShareViewerLink() {
+            const binId = document.getElementById('cloud-bin-id').value.trim();
+            if (!binId) {
+                showToast('Enter a JSONBin Bin ID first to create a Viewer link', 'warn');
+                return;
+            }
+            const base = location.href.split('?')[0].replace(/BacklogKiller\.html$/i, 'viewer.html');
+            const url = `${base}?bin=${encodeURIComponent(binId)}`;
+            if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+            showToast('Copied Viewer link! (Add &key=READ_ONLY_KEY if private)', 'success');
+        }
+
+        /* --- Viewer Mode --- */
+        function toggleViewerMode(forceState) {
+            isViewerMode = typeof forceState === 'boolean' ? forceState : !isViewerMode;
+            document.body.classList.toggle('viewer-mode', isViewerMode);
+            document.getElementById('viewer-mode-btn').textContent = isViewerMode ? '✏️ Editor' : '👁️ Viewer';
+            renderDashboard();
+        }
+
+        /* --- Built-in Focus Timer --- */
+        function formatClock(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        function setTimerPreset() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById('timer-toggle-btn').textContent = '▶';
+            timerSeconds = (parseInt(document.getElementById('timer-preset').value, 10) || 50) * 60;
+            document.getElementById('timer-display').textContent = formatClock(timerSeconds);
+        }
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle-btn');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = '▶';
+                return;
+            }
+            btn.textContent = '⏸';
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                document.getElementById('timer-display').textContent = formatClock(Math.max(0, timerSeconds));
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    btn.textContent = '▶';
+                    playChime();
+                    const mins = parseInt(document.getElementById('timer-preset').value, 10) || 50;
+                    processDataChange(() => {}, `⏱️ Completed ${mins}m Focus Session`);
+                    showToast(`Focus session (${mins}m) complete!`, 'success');
+                }
+            }, 1000);
+        }
+        function resetTimer() { setTimerPreset(); }
+        function playChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+            } catch (_) { /* ignore audio block */ }
+        }
+
+        /* --- Helpers --- */
+        function getThreatClass(pendingCount) {
+            if (pendingCount <= 0) return 'threat-clean';
+            if (pendingCount <= 2) return 'threat-warn';
+            return 'threat-critical';
+        }
+
+        function getSelectedChapterIndex(subName) {
+            const sub = appData.subjects[subName];
+            if (!sub || !sub.chapters.length) return -1;
+            let idx = appData.activeQuickHub[subName];
+            if (idx === undefined) {
+                const legacy = localStorage.getItem(`quickHub_${subName}_chapter`);
+                if (legacy !== null) idx = parseInt(legacy, 10);
+            }
+            if (idx === undefined || isNaN(idx) || idx < 0 || idx >= sub.chapters.length) {
+                idx = sub.chapters.length - 1;
+                for (let i = 0; i < sub.chapters.length; i++) {
+                    const c = sub.chapters[i];
+                    if ((c.totalLec - c.doneLec) + (c.totalDpp - c.doneDpp) + (c.totalHw - c.doneHw) > 0) {
+                        idx = i;
+                        break;
                     }
                 }
-                
-                let ch = sub.chapters[selectedChIdx];
-                let lecPending = ch.totalLec - ch.doneLec;
-                let dppPending = ch.totalDpp - ch.doneDpp;
-                let hwPending = ch.totalHw - ch.doneHw;
-                let displayNum = ch.chNum || String(selectedChIdx + 1).padStart(2, '0');
-                
-                let chDropdown = '<select class="chapter-selector" onchange="switchQuickChapter(\'' + subName + '\', this.value); renderDashboard();">';
-                sub.chapters.forEach((c, idx) => {
-                    let cNum = c.chNum || String(idx + 1).padStart(2, '0');
-                    let cPending = (c.totalLec - c.doneLec) + (c.totalDpp - c.doneDpp) + (c.totalHw - c.doneHw);
-                    let indicator = cPending > 0 ? `⚠️` : `✅`;
-                    chDropdown += `<option value="${idx}" ${idx === selectedChIdx ? 'selected' : ''}>${indicator} CH-${cNum}: ${c.name.substring(0, 20)}${c.name.length > 20 ? '...' : ''}</option>`;
-                });
-                chDropdown += '</select>';
-                
-                // PREMIUM DIVIDER UI FOR QUICK HUB
+            }
+            appData.activeQuickHub[subName] = idx;
+            return idx;
+        }
+
+        /* --- Main Render Engine --- */
+        function renderDashboard() {
+            const s = appData.settings;
+            const effectiveLecHrs = s.lecHours / s.playbackSpeed;
+            let totalItemsCount = 0, doneItemsCount = 0;
+            let backlogLecCount = 0, backlogDppCount = 0, backlogHwCount = 0;
+            let hwTimeSum = 0, dailyTaskHwTimeSum = 0;
+            let archiveCount = 0;
+
+            const activeSubjects = Object.keys(appData.subjects).filter(k => appData.subjects[k].active);
+            const activeSubCount = activeSubjects.length || 1;
+
+            // 1. Render Streak Pill
+            const { streak, todayCount } = calculateStreak();
+            document.getElementById('streak-pill').innerHTML = `🔥 ${streak}d Streak &nbsp;|&nbsp; Today: ${todayCount}`;
+
+            // 2. Render Quick Subjects Hub
+            const quickHub = document.getElementById('quick-subject-panel-content');
+            let quickHubHTML = '';
+
+            activeSubjects.forEach(subName => {
+                const sub = appData.subjects[subName];
+                if (!sub.chapters.length) {
+                    quickHubHTML += `
+                        <div class="quick-subject-card" style="border-left-color:${esc(sub.color)};">
+                            <div class="quick-subject-title">
+                                <span>${esc(subName)}</span>
+                                <button class="btn btn-small btn-ghost edit-only" onclick="openChapterModal('${esc(subName)}')">+ Add Chapter</button>
+                            </div>
+                            <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">No chapters added yet.</p>
+                        </div>`;
+                    return;
+                }
+
+                const selIdx = getSelectedChapterIndex(subName);
+                const ch = sub.chapters[selIdx];
+                const lB = ch.totalLec - ch.doneLec;
+                const dB = ch.totalDpp - ch.doneDpp;
+                const hB = ch.totalHw - ch.doneHw;
+
+                const chOpts = sub.chapters.map((c, idx) => {
+                    const pend = (c.totalLec - c.doneLec) + (c.totalDpp - c.doneDpp) + (c.totalHw - c.doneHw);
+                    const icon = pend > 0 ? '⚠️' : '✅';
+                    const shortName = c.name.length > 24 ? c.name.slice(0, 24) + '…' : c.name;
+                    return `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${icon} CH-${esc(c.chNum)}: ${esc(shortName)} (${pend})</option>`;
+                }).join('');
+
                 quickHubHTML += `
-                    <div class="quick-subject-card" style="border-left-color: ${subName === 'Physics' ? '#ff5555' : subName === 'Maths' ? '#00d2ff' : '#bb86fc'};">
+                    <div class="quick-subject-card" style="border-left-color:${esc(sub.color)};">
                         <div class="quick-subject-title">
-                            <span>${subName}</span> 
-                            <span style="color:var(--primary); font-size:0.85em; background:#1f1f2e; padding:4px 10px; border-radius:6px; box-shadow:inset 0 2px 5px rgba(0,0,0,0.5);">CH-${displayNum}</span>
+                            <span>${esc(subName)}</span>
+                            <span class="ch-pill">CH-${esc(ch.chNum)}</span>
                         </div>
-                        <div class="chapter-dropdown-wrapper">
-                            ${chDropdown}
-                        </div>
-                        
+                        <select class="chapter-selector" data-sub="${esc(subName)}" onchange="switchQuickChapter(this.dataset.sub, this.value)">${chOpts}</select>
                         <div class="data-segment-container">
-                            <div class="data-segment ${getThreatClass(lecPending)}">
+                            <div class="data-segment ${getThreatClass(lB)}">
                                 <div class="segment-title">LEC</div>
                                 <div class="stepper-row">
-                                    <button class="stepper-btn decrease" onclick="decrementPendingBacklog('${subName}', ${selectedChIdx}, 'lec')">-</button>
-                                    <span class="fraction-display">${lecPending}<span style="font-size:0.6em; color:#777; display:block;">(${ch.doneLec}/${ch.totalLec})</span></span>
-                                    <button class="stepper-btn increase" onclick="incrementPendingBacklog('${subName}', ${selectedChIdx}, 'lec')">+</button>
+                                    <button class="stepper-btn decrease edit-only" data-action="dec" data-sub="${esc(subName)}" data-idx="${selIdx}" data-type="lec" ${lB<=0?'disabled':''}>-</button>
+                                    <span class="fraction-display">${lB}<span class="fraction-sub">${ch.doneLec}/${ch.totalLec}</span></span>
+                                    <button class="stepper-btn increase edit-only" data-action="inc" data-sub="${esc(subName)}" data-idx="${selIdx}" data-type="lec">+</button>
                                 </div>
                             </div>
-                            <div class="data-segment ${getThreatClass(dppPending)}">
+                            <div class="data-segment ${getThreatClass(dB)}">
                                 <div class="segment-title">DPP</div>
                                 <div class="stepper-row">
-                                    <button class="stepper-btn decrease" onclick="decrementPendingBacklog('${subName}', ${selectedChIdx}, 'dpp')">-</button>
-                                    <span class="fraction-display">${dppPending}<span style="font-size:0.6em; color:#777; display:block;">(${ch.doneDpp}/${ch.totalDpp})</span></span>
-                                    <button class="stepper-btn increase" onclick="incrementPendingBacklog('${subName}', ${selectedChIdx}, 'dpp')">+</button>
+                                    <button class="stepper-btn decrease edit-only" data-action="dec" data-sub="${esc(subName)}" data-idx="${selIdx}" data-type="dpp" ${dB<=0?'disabled':''}>-</button>
+                                    <span class="fraction-display">${dB}<span class="fraction-sub">${ch.doneDpp}/${ch.totalDpp}</span></span>
+                                    <button class="stepper-btn increase edit-only" data-action="inc" data-sub="${esc(subName)}" data-idx="${selIdx}" data-type="dpp">+</button>
                                 </div>
                             </div>
-                            <div class="data-segment ${getThreatClass(hwPending)}">
+                            <div class="data-segment ${getThreatClass(hB)}">
                                 <div class="segment-title">HW</div>
                                 <div class="stepper-row">
-                                    <button class="stepper-btn decrease" onclick="decrementPendingBacklog('${subName}', ${selectedChIdx}, 'hw')">-</button>
-                                    <span class="fraction-display">${hwPending}<span style="font-size:0.6em; color:#777; display:block;">(${ch.doneHw}/${ch.totalHw})</span></span>
-                                    <button class="stepper-btn increase" onclick="incrementPendingBacklog('${subName}', ${selectedChIdx}, 'hw')">+</button>
+                                    <button class="stepper-btn decrease edit-only" data-action="dec" data-sub="${esc(subName)}" data-idx="${selIdx}" data-type="hw" ${hB<=0?'disabled':''}>-</button>
+                                    <span class="fraction-display">${hB}<span class="fraction-sub">${ch.doneHw}/${ch.totalHw}</span></span>
+                                    <button class="stepper-btn increase edit-only" data-action="inc" data-sub="${esc(subName)}" data-idx="${selIdx}" data-type="hw">+</button>
                                 </div>
                             </div>
                         </div>
-
-                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 15px;">
-                            <button class="btn btn-small" style="background:#2d2d44; color:white; flex:1;" onclick="inlineEditChapterData('${subName}', ${selectedChIdx})">✏️ Edit</button>
-                            <button class="btn btn-small btn-success" style="flex:1;" onclick="maxOutChapter('${subName}', ${selectedChIdx})">⚡ Max Out</button>
+                        <div class="edit-only" style="display:flex; gap:8px; margin-top:10px;">
+                            <button class="btn btn-small btn-ghost" style="flex:1;" data-action="edit" data-sub="${esc(subName)}" data-idx="${selIdx}">✏️ Edit</button>
+                            <button class="btn btn-small btn-success" style="flex:1;" data-action="max" data-sub="${esc(subName)}" data-idx="${selIdx}">⚡ Max Out</button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             });
-            
-            if (quickHubHTML === '') { quickHub.innerHTML = `<div class="quick-subject-card" style="text-align:center; color:#666; padding:20px 10px;">No Active Subjects or Chapters Configured</div>`; } 
-            else { quickHub.innerHTML = quickHubHTML; }
 
-            for (let subName in appData.subjects) {
-                let sub = appData.subjects[subName];
-                if (!sub.active) continue;
-                
-                let activeSubHtml = `
-                    <div class="subject-block">
-                        <div class="subject-header" style="display:flex; justify-content:space-between; align-items:center;">
-                            <span>${subName}</span>
-                            <button class="btn btn-small btn-success" style="font-size: 0.85em;" onclick="addChapterFromAdvanced('${subName}')">+ Add Chapter</button>
-                        </div>`;
-                
-                let archiveSubHtml = `<div class="subject-block" style="border-left-color: var(--success); background: #0b1410;"><div class="subject-header"><span style="color:var(--success);">✅ ${subName} (Archived/Clean)</span></div>`;
-                let holdsActiveBacklog = false, holdsCompleted = false;
+            quickHub.innerHTML = quickHubHTML || `<div class="quick-subject-card" style="text-align:center; color:var(--text-muted);">No active subjects. Click <b>+ Subject</b> to start!</div>`;
+
+            // 3. Render Chapter Architecture + Gather Metrics & Smart Focus Candidates
+            const chContainer = document.getElementById('chapterwise-container');
+            const archiveContainer = document.getElementById('completed-chapters-container');
+            const summaryStrip = document.getElementById('subject-summary-strip');
+            const searchQuery = (document.getElementById('chapter-search').value || '').trim().toLowerCase();
+
+            let activeHTML = '', archiveHTML = '', stripHTML = '';
+            let quickWin = null, bottleneck = null;
+
+            for (const subName in appData.subjects) {
+                const sub = appData.subjects[subName];
+                let subTotal = 0, subDone = 0, subPendLec = 0, subPendDpp = 0, subPendHw = 0;
+
+                let subActiveRows = '';
+                let subArchiveRows = '';
+                const activeHubIdx = getSelectedChapterIndex(subName);
 
                 sub.chapters.forEach((ch, idx) => {
-                    totalItemsCount += (ch.totalLec + ch.totalDpp + ch.totalHw); 
-                    doneItemsCount += (ch.doneLec + ch.doneDpp + ch.doneHw);
-                    
-                    let lB = ch.totalLec - ch.doneLec; if(lB > 0) backlogLecCount += lB;
-                    let dB = ch.totalDpp - ch.doneDpp; if(dB > 0) backlogDppCount += dB;
-                    let hB = ch.totalHw - ch.doneHw; 
-                    if(hB > 0) { 
-                        backlogHwCount += hB;
-                        let hwMultiplier = (subName === 'Physics') ? 0.5 : 1.0;
-                        hwTimeSum += (hB * hwMultiplier);
+                    const chTotal = ch.totalLec + ch.totalDpp + ch.totalHw;
+                    const chDone = ch.doneLec + ch.doneDpp + ch.doneHw;
+                    const lB = ch.totalLec - ch.doneLec;
+                    const dB = ch.totalDpp - ch.doneDpp;
+                    const hB = ch.totalHw - ch.doneHw;
+                    const pendTotal = lB + dB + hB;
+
+                    subTotal += chTotal;
+                    subDone += chDone;
+                    subPendLec += Math.max(0, lB);
+                    subPendDpp += Math.max(0, dB);
+                    subPendHw += Math.max(0, hB);
+
+                    if (sub.active) {
+                        totalItemsCount += chTotal;
+                        doneItemsCount += chDone;
+                        if (lB > 0) backlogLecCount += lB;
+                        if (dB > 0) backlogDppCount += dB;
+                        if (hB > 0) {
+                            backlogHwCount += hB;
+                            hwTimeSum += hB * (sub.hwHours ?? s.defaultHwHours);
+                        }
+                        if (pendTotal > 0) {
+                            const estHrs = (lB * effectiveLecHrs) + (dB * s.dppHours) + (hB * (sub.hwHours ?? s.defaultHwHours));
+                            if (!quickWin || pendTotal < quickWin.pend) quickWin = { subName, idx, ch, pend: pendTotal };
+                            if (!bottleneck || estHrs > bottleneck.hrs) bottleneck = { subName, idx, ch, hrs: estHrs };
+                        }
                     }
 
-                    let displayNum = ch.chNum || String(idx + 1).padStart(2, '0');
+                    const isClean = chTotal > 0 && pendTotal === 0;
+                    if (isClean && sub.active) archiveCount++;
 
-                    // PREMIUM DIVIDER UI FOR ADVANCED ROWS
-                    let rowHtml = `
-                        <div class="chapter-row">
-                            <div style="flex:1; min-width: 380px;">
-                                <div style="margin-bottom: 12px; font-size: 1.1em;">
-                                    <strong style="color:#fff;">CH-${displayNum}: ${ch.name}</strong>
+                    // Search & filter check
+                    const matchesSearch = !searchQuery ||
+                        subName.toLowerCase().includes(searchQuery) ||
+                        ch.name.toLowerCase().includes(searchQuery) ||
+                        ch.chNum.toLowerCase().includes(searchQuery) ||
+                        (ch.notes && ch.notes.toLowerCase().includes(searchQuery));
+                    const matchesFilter =
+                        chapterFilter === 'all' ||
+                        (chapterFilter === 'pending' && !isClean) ||
+                        (chapterFilter === 'high' && ch.priority === 'high' && !isClean);
+
+                    const prioBadge = ch.priority === 'high'
+                        ? `<span class="badge badge-high">🔥 High</span>`
+                        : ch.priority === 'revision'
+                        ? `<span class="badge badge-rev">🔁 Revision</span>`
+                        : '';
+                    const hubBadge = idx === activeHubIdx && sub.active ? `<span class="badge badge-accent">⚡ Active</span>` : '';
+
+                    const rowHtml = `
+                        <div class="chapter-row ${idx === activeHubIdx && sub.active ? 'active-hub' : ''}">
+                            <div class="chapter-meta">
+                                <div>
+                                    <strong style="font-size:1rem;">CH-${esc(ch.chNum)}: ${esc(ch.name)}</strong>
+                                    ${ch.notes ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">💬 ${esc(ch.notes)}</div>` : ''}
                                 </div>
-                                
-                                <div class="data-segment-container" style="margin-bottom:0;">
-                                    <div class="data-segment">
-                                        <div class="segment-title">LEC</div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; padding: 0 10px;">
-                                            <button class="stepper-btn decrease" onclick="decrementPendingBacklog('${subName}', ${idx}, 'lec')">-</button>
-                                            <span style="font-family:monospace; font-weight:bold; font-size: 1.1em; color: ${lB > 0 ? 'var(--danger)' : 'var(--success)'};">${lB} <span style="font-size:0.6em; color:#777; display:block;">(${ch.doneLec}/${ch.totalLec})</span></span>
-                                            <button class="stepper-btn increase" onclick="incrementPendingBacklog('${subName}', ${idx}, 'lec')">+</button>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="data-segment">
-                                        <div class="segment-title">DPP</div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; padding: 0 10px;">
-                                            <button class="stepper-btn decrease" onclick="decrementPendingBacklog('${subName}', ${idx}, 'dpp')">-</button>
-                                            <span style="font-family:monospace; font-weight:bold; font-size: 1.1em; color: ${dB > 0 ? 'var(--accent)' : 'var(--success)'};">${dB} <span style="font-size:0.6em; color:#777; display:block;">(${ch.doneDpp}/${ch.totalDpp})</span></span>
-                                            <button class="stepper-btn increase" onclick="incrementPendingBacklog('${subName}', ${idx}, 'dpp')">+</button>
-                                        </div>
-                                    </div>
-
-                                    <div class="data-segment">
-                                        <div class="segment-title">HW</div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; padding: 0 10px;">
-                                            <button class="stepper-btn decrease" onclick="decrementPendingBacklog('${subName}', ${idx}, 'hw')">-</button>
-                                            <span style="font-family:monospace; font-weight:bold; font-size: 1.1em; color: ${hB > 0 ? 'var(--warning)' : 'var(--success)'};">${hB} <span style="font-size:0.6em; color:#777; display:block;">(${ch.doneHw}/${ch.totalHw})</span></span>
-                                            <button class="stepper-btn increase" onclick="incrementPendingBacklog('${subName}', ${idx}, 'hw')">+</button>
-                                        </div>
+                                <div style="display:flex; gap:5px; flex-wrap:wrap;">${hubBadge}${prioBadge}</div>
+                            </div>
+                            <div class="data-segment-container" style="margin-bottom:0;">
+                                <div class="data-segment">
+                                    <div class="segment-title">LEC</div>
+                                    <div class="stepper-row">
+                                        <button class="stepper-btn decrease edit-only" data-action="dec" data-sub="${esc(subName)}" data-idx="${idx}" data-type="lec" ${lB<=0?'disabled':''}>-</button>
+                                        <span class="fraction-display" style="color:${lB>0?'var(--danger)':'var(--success)'};">${lB}<span class="fraction-sub">${ch.doneLec}/${ch.totalLec}</span></span>
+                                        <button class="stepper-btn increase edit-only" data-action="inc" data-sub="${esc(subName)}" data-idx="${idx}" data-type="lec">+</button>
                                     </div>
                                 </div>
-
+                                <div class="data-segment">
+                                    <div class="segment-title">DPP</div>
+                                    <div class="stepper-row">
+                                        <button class="stepper-btn decrease edit-only" data-action="dec" data-sub="${esc(subName)}" data-idx="${idx}" data-type="dpp" ${dB<=0?'disabled':''}>-</button>
+                                        <span class="fraction-display" style="color:${dB>0?'var(--accent)':'var(--success)'};">${dB}<span class="fraction-sub">${ch.doneDpp}/${ch.totalDpp}</span></span>
+                                        <button class="stepper-btn increase edit-only" data-action="inc" data-sub="${esc(subName)}" data-idx="${idx}" data-type="dpp">+</button>
+                                    </div>
+                                </div>
+                                <div class="data-segment">
+                                    <div class="segment-title">HW</div>
+                                    <div class="stepper-row">
+                                        <button class="stepper-btn decrease edit-only" data-action="dec" data-sub="${esc(subName)}" data-idx="${idx}" data-type="hw" ${hB<=0?'disabled':''}>-</button>
+                                        <span class="fraction-display" style="color:${hB>0?'var(--warning)':'var(--success)'};">${hB}<span class="fraction-sub">${ch.doneHw}/${ch.totalHw}</span></span>
+                                        <button class="stepper-btn increase edit-only" data-action="inc" data-sub="${esc(subName)}" data-idx="${idx}" data-type="hw">+</button>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="chapter-actions">
-                                <button class="btn btn-small" style="background:#2d2d44; color:white;" onclick="inlineEditChapterData('${subName}', ${idx})">✏️ Edit</button>
-                                <button class="btn btn-small btn-success" onclick="maxOutChapter('${subName}', ${idx})">⚡ Max</button>
-                                <button class="btn btn-small btn-danger" onclick="inlineDeleteChapterRow('${subName}', ${idx})">🗑️ Drop</button>
+                            <div class="chapter-actions edit-only">
+                                <button class="btn btn-small btn-ghost" style="flex:1;" data-action="edit" data-sub="${esc(subName)}" data-idx="${idx}" title="Edit Chapter">✏️ Edit</button>
+                                <button class="btn btn-small btn-success" style="flex:1;" data-action="max" data-sub="${esc(subName)}" data-idx="${idx}" title="Mark 100% Complete">⚡ Max</button>
+                                <button class="btn btn-small btn-ghost" data-action="reset" data-sub="${esc(subName)}" data-idx="${idx}" title="Reset Progress">🔄</button>
+                                <button class="btn btn-small btn-danger" data-action="drop" data-sub="${esc(subName)}" data-idx="${idx}" title="Delete Chapter">🗑️</button>
                             </div>
-                        </div>
-                    `;
+                        </div>`;
 
-                    let isCleanAndPopulated = (ch.totalLec > 0 || ch.totalDpp > 0 || ch.totalHw > 0) && (lB === 0 && dB === 0 && hB === 0);
-
-                    if (!isCleanAndPopulated) { 
-                        activeSubHtml += rowHtml; 
-                        holdsActiveBacklog = true; 
-                    } else { 
-                        archiveSubHtml += rowHtml; 
-                        holdsCompleted = true; 
-                        archiveCount++; 
+                    if (!matchesSearch) return;
+                    if (isClean) {
+                        subArchiveRows += rowHtml;
+                        if (chapterFilter === 'all') subActiveRows += rowHtml;
+                    } else if (matchesFilter) {
+                        subActiveRows += rowHtml;
                     }
                 });
-                
-                activeSubHtml += `</div>`; archiveSubHtml += `</div>`;
-                if (holdsActiveBacklog || sub.chapters.length === 0) chContainer.innerHTML += activeSubHtml;
-                if (holdsCompleted) archiveContainer.innerHTML += archiveSubHtml;
-            }
 
-            document.getElementById('archive-count').innerText = archiveCount;
-            let pct = totalItemsCount > 0 ? Math.round((doneItemsCount / totalItemsCount) * 100) : 0;
-            document.getElementById('completion-pct').innerText = pct + "%";
-            document.getElementById('overall-progress-bar').style.width = pct + "%";
-
-            let dailyTaskLecBacklog = 0, dailyTaskDppBacklog = 0, dailyTaskHwBacklog = 0;
-            appData.dailyTasks.forEach(task => {
-                if (!task.lec) dailyTaskLecBacklog++;
-                if (!task.dpp) dailyTaskDppBacklog++;
-                if (!task.hw) {
-                    dailyTaskHwBacklog++;
-                    let tSub = task.subject.toLowerCase();
-                    dailyTaskHwTimeSum += (tSub.includes('phys') && !tSub.includes('chem')) ? 0.5 : 1.0; 
+                const subPct = subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0;
+                if (sub.active) {
+                    stripHTML += `
+                        <div class="subject-mini" onclick="document.getElementById('sub-block-${esc(subName).replace(/\s+/g,'_')}').scrollIntoView({behavior:'smooth', block:'nearest'})">
+                            <div class="subject-mini-top">
+                                <span>${esc(subName)}</span>
+                                <span style="color:${esc(sub.color)};">${subPct}%</span>
+                            </div>
+                            <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${subPct}%; background:${esc(sub.color)};"></div></div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);">${subPendLec}L · ${subPendDpp}D · ${subPendHw}H left</div>
+                        </div>`;
                 }
-            });
-            backlogLecCount += dailyTaskLecBacklog; backlogDppCount += dailyTaskDppBacklog; backlogHwCount += dailyTaskHwBacklog;
 
-            document.getElementById('total-backlog-count').innerHTML = `${backlogLecCount} <span style="font-size:0.6em; color:#888;">Lecs</span> &nbsp;|&nbsp; ${backlogDppCount} <span style="font-size:0.6em; color:#888;">DPPs</span> &nbsp;|&nbsp; <span style="color:var(--warning);">${backlogHwCount}</span> <span style="font-size:0.6em; color:#888;">HWs</span>`;
-            
-            let totalStudyHours = (backlogLecCount * 2.0) + (backlogDppCount * 1.0) + hwTimeSum + dailyTaskHwTimeSum;
-            document.getElementById('time-left-countdown').innerText = `${totalStudyHours}h 00m`;
+                if (subActiveRows || (!searchQuery && sub.chapters.length === 0) || !sub.active) {
+                    activeHTML += `
+                        <div class="subject-block" id="sub-block-${esc(subName).replace(/\s+/g,'_')}" style="border-left-color:${esc(sub.color)}; ${!sub.active?'opacity:0.6;':''}">
+                            <div class="subject-header">
+                                <span>${esc(subName)} ${!sub.active ? '<span class="badge">Paused</span>' : ''}</span>
+                                <div class="edit-only" style="display:flex; gap:6px;">
+                                    <button class="btn btn-small btn-ghost" onclick="openSubjectModal('${esc(subName)}')">⚙️</button>
+                                    <button class="btn btn-small btn-success" onclick="openChapterModal('${esc(subName)}')">+ Chapter</button>
+                                </div>
+                            </div>
+                            ${subActiveRows || '<p style="margin:0; font-size:0.84rem; color:var(--text-muted);">No matching pending chapters.</p>'}
+                        </div>`;
+                }
 
-            let paceHrsPerWeek = parseInt(document.getElementById('pace-selector').value) || 21;
-            
-            if(totalStudyHours > 0) {
-                let weeksRequired = (totalStudyHours / paceHrsPerWeek);
-                document.getElementById('weeks-display').innerText = `${weeksRequired.toFixed(1)} Weeks`;
-                let targetDate = new Date(); targetDate.setDate(targetDate.getDate() + Math.ceil(weeksRequired * 7));
-                document.getElementById('clearance-date-display').innerText = targetDate.toLocaleDateString(undefined, {month:'short', day:'numeric', year: 'numeric'});
-            } else { 
-                document.getElementById('weeks-display').innerText = "0 Weeks";
-                document.getElementById('clearance-date-display').innerText = "All Clean!"; 
+                if (subArchiveRows && sub.active) {
+                    archiveHTML += `
+                        <div class="subject-block" style="border-left-color:var(--success);">
+                            <div class="subject-header"><span style="color:var(--success);">✅ ${esc(subName)}</span></div>
+                            ${subArchiveRows}
+                        </div>`;
+                }
             }
 
-            let logDiv = document.getElementById('logs-container'); logDiv.innerHTML = '';
-            if(appData.logs.length === 0) logDiv.innerHTML = `<div style='text-align:center; color:#555; padding-top:20px;'>No telemetry strings saved.</div>`;
-            else appData.logs.forEach(l => { logDiv.innerHTML += `<div class="log-entry"><span>${l.text}</span><span style="color:#686888; font-family:monospace; font-size:0.9em;">${l.date}</span></div>`; });
-            
-            let dailyDiv = document.getElementById('daily-tasks-container'); dailyDiv.innerHTML = '';
-            appData.dailyTasks.slice(0,6).forEach(t => {
-                let complete = t.lec && t.dpp && t.hw; 
-                dailyDiv.innerHTML += `
-                    <div class="daily-task ${complete ? 'completed' : ''}">
-                        <div style="display:flex; justify-content:space-between; font-size:0.9em; margin-bottom:10px;">
-                            <span><b style="color:var(--primary);">${t.subject}</b> - ${t.chapter}</span>
-                            <button class="btn btn-small btn-danger" style="padding: 2px 8px; font-size:0.8em;" onclick="cancelDailyTask(${t.id})">Drop</button>
-                        </div>
-                        <div style="display:flex; gap:15px; font-weight: bold; color: #aaa;">
-                            <label style="cursor:pointer;"><input type="checkbox" style="width:auto; margin-right:5px;" ${t.lec?'checked':''} onchange="toggleTaskField(${t.id},'lec')"> Watch</label>
-                            <label style="cursor:pointer;"><input type="checkbox" style="width:auto; margin-right:5px;" ${t.dpp?'checked':''} onchange="toggleTaskField(${t.id},'dpp')"> DPP</label>
-                            <label style="cursor:pointer;"><input type="checkbox" style="width:auto; margin-right:5px;" ${t.hw?'checked':''} onchange="toggleTaskField(${t.id},'hw')"> HW</label>
-                        </div>
-                    </div>
-                `;
-            });
+            summaryStrip.innerHTML = stripHTML;
+            chContainer.innerHTML = activeHTML || '<p style="text-align:center; color:var(--text-muted);">No chapters found.</p>';
+            archiveContainer.innerHTML = archiveHTML || '<p style="text-align:center; color:var(--text-muted);">No completed chapters yet.</p>';
+            document.getElementById('archive-count').innerText = archiveCount;
+
+            // 4. Smart Focus Recommender
+            const smartBox = document.getElementById('smart-focus-container');
+            let smartHTML = '';
+            if (quickWin) {
+                smartHTML += `
+                    <div class="smart-tip" onclick="switchQuickChapter('${esc(quickWin.subName)}', ${quickWin.idx})">
+                        <div style="font-weight:800; color:var(--success); font-size:0.76rem; text-transform:uppercase; margin-bottom:3px;">⚡ Quick Win (${quickWin.pend} left)</div>
+                        <div style="font-weight:700;">${esc(quickWin.subName)}: ${esc(quickWin.ch.name)}</div>
+                    </div>`;
+            }
+            if (bottleneck) {
+                smartHTML += `
+                    <div class="smart-tip" onclick="switchQuickChapter('${esc(bottleneck.subName)}', ${bottleneck.idx})">
+                        <div style="font-weight:800; color:var(--danger); font-size:0.76rem; text-transform:uppercase; margin-bottom:3px;">🎯 Biggest Bottleneck (${bottleneck.hrs.toFixed(1)}h)</div>
+                        <div style="font-weight:700;">${esc(bottleneck.subName)}: ${esc(bottleneck.ch.name)}</div>
+                    </div>`;
+            }
+            smartBox.innerHTML = smartHTML;
+            smartBox.classList.toggle('hidden', !smartHTML);
+
+            // 5. Daily Tasks (All visible; linked tasks don't double-count against chapter items)
+            const dailyDiv = document.getElementById('daily-tasks-container');
+            if (appData.dailyTasks.length === 0) {
+                dailyDiv.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem; margin:6px 0;">No items in today's queue. Click <b>+ Add Task</b> to plan today's targets.</p>`;
+            } else {
+                dailyDiv.innerHTML = appData.dailyTasks.map(t => {
+                    const isUnlinked = !t.linkedSub;
+                    if (isUnlinked) {
+                        totalItemsCount += 3;
+                        if (t.lec) doneItemsCount++; else backlogLecCount++;
+                        if (t.dpp) doneItemsCount++; else backlogDppCount++;
+                        if (t.hw) doneItemsCount++; else {
+                            backlogHwCount++;
+                            const tSub = t.subject.toLowerCase();
+                            dailyTaskHwTimeSum += (tSub.includes('phys') && !tSub.includes('chem')) ? 0.5 : s.defaultHwHours;
+                        }
+                    }
+                    const complete = t.lec && t.dpp && t.hw;
+                    return `
+                        <div class="daily-task ${complete ? 'completed' : ''}">
+                            <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:8px; gap:8px;">
+                                <span><b style="color:var(--primary);">${esc(t.subject)}</b> — ${esc(t.chapter)} ${t.linkedSub ? '<span class="badge badge-accent">Synced</span>' : ''}</span>
+                                <button class="btn btn-small btn-danger edit-only" style="padding:2px 8px;" onclick="cancelDailyTask(${t.id})">✕</button>
+                            </div>
+                            <div style="display:flex; gap:16px; font-weight:700; color:var(--text-muted); flex-wrap:wrap; font-size:0.86rem;">
+                                <label style="cursor:pointer;"><input type="checkbox" style="width:auto; margin-right:5px;" ${t.lec?'checked':''} ${isViewerMode?'disabled':''} onchange="toggleTaskField(${t.id},'lec')"> Lecture</label>
+                                <label style="cursor:pointer;"><input type="checkbox" style="width:auto; margin-right:5px;" ${t.dpp?'checked':''} ${isViewerMode?'disabled':''} onchange="toggleTaskField(${t.id},'dpp')"> DPP</label>
+                                <label style="cursor:pointer;"><input type="checkbox" style="width:auto; margin-right:5px;" ${t.hw?'checked':''} ${isViewerMode?'disabled':''} onchange="toggleTaskField(${t.id},'hw')"> HW</label>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            // 6. Global Metrics & Net Pace Calculation
+            const pct = totalItemsCount > 0 ? Math.round((doneItemsCount / totalItemsCount) * 100) : 0;
+            document.getElementById('completion-pct').innerText = pct + '%';
+            document.getElementById('overall-progress-bar').style.width = pct + '%';
+            document.getElementById('clearance-summary-badge').innerText = `${doneItemsCount} / ${totalItemsCount} Items Done`;
+
+            document.getElementById('total-backlog-count').innerHTML = `
+                <span><span style="color:var(--danger);">${backlogLecCount}</span> <span style="font-size:0.6em; color:var(--text-muted);">Lecs</span></span>
+                <span><span style="color:var(--accent);">${backlogDppCount}</span> <span style="font-size:0.6em; color:var(--text-muted);">DPPs</span></span>
+                <span><span style="color:var(--warning);">${backlogHwCount}</span> <span style="font-size:0.6em; color:var(--text-muted);">HWs</span></span>`;
+
+            const totalStudyHours = (backlogLecCount * effectiveLecHrs) + (backlogDppCount * s.dppHours) + hwTimeSum + dailyTaskHwTimeSum;
+            document.getElementById('time-left-countdown').innerText = `${totalStudyHours.toFixed(1)}h`;
+            document.getElementById('speed-hint').innerText = s.playbackSpeed !== 1 ? `(@ ${s.playbackSpeed}x speed)` : '';
+
+            let incomingHrsPerWeek = 0;
+            if (s.paceMode === 'net') {
+                let hwPerSubWk = s.incomingHwPerWk / activeSubCount;
+                let incomingHwTime = 0;
+                activeSubjects.forEach(name => {
+                    incomingHwTime += hwPerSubWk * (appData.subjects[name].hwHours ?? s.defaultHwHours);
+                });
+                incomingHrsPerWeek = (s.incomingLecPerWk * effectiveLecHrs) + (s.incomingDppPerWk * s.dppHours) + incomingHwTime;
+            }
+
+            const paceHrsPerWeek = Number(s.targetPace) || 68.5;
+            const netClearancePace = paceHrsPerWeek - incomingHrsPerWeek;
+            const weeksEl = document.getElementById('weeks-display');
+            const dateEl = document.getElementById('clearance-date-display');
+            const netNote = document.getElementById('net-pace-note');
+            const modeSub = document.getElementById('clearance-mode-sub');
+
+            netNote.textContent = s.paceMode === 'net'
+                ? `Net reduction: ${netClearancePace >= 0 ? '+' : ''}${netClearancePace.toFixed(1)}h/wk (${paceHrsPerWeek}h − ${incomingHrsPerWeek.toFixed(1)}h live)`
+                : `Self-paced mode: ${paceHrsPerWeek}h/wk dedicated`;
+
+            if (totalStudyHours <= 0) {
+                weeksEl.innerText = '0 Weeks';
+                weeksEl.style.color = 'var(--success)';
+                dateEl.innerText = 'All Clean! 🎉';
+                dateEl.style.color = 'var(--success)';
+                modeSub.innerText = 'Zero pending backlog items.';
+            } else if (netClearancePace <= 0) {
+                weeksEl.innerText = '∞ (Stalled)';
+                weeksEl.style.color = 'var(--danger)';
+                dateEl.innerText = 'Falling Behind ⚠️';
+                dateEl.style.color = 'var(--danger)';
+                modeSub.innerText = 'Increase Target Output or switch to Self-Paced in Settings.';
+            } else {
+                const weeksReq = totalStudyHours / netClearancePace;
+                const daysReq = Math.ceil(weeksReq * 7);
+                const targetDate = new Date();
+                targetDate.setDate(targetDate.getDate() + daysReq);
+                weeksEl.innerText = `${weeksReq.toFixed(1)} Weeks (~${daysReq}d)`;
+                weeksEl.style.color = 'var(--text)';
+                dateEl.innerText = targetDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                dateEl.style.color = 'var(--success)';
+                modeSub.innerText = s.paceMode === 'net' ? 'Includes ongoing live batch classes.' : 'Pure backlog clearance timeline.';
+            }
+
+            // 7. Logs
+            const logDiv = document.getElementById('logs-container');
+            const filteredLogs = logFilter === 'notes' ? appData.logs.filter(l => l.type === 'note' || String(l.text).startsWith('📝')) : appData.logs;
+            if (filteredLogs.length === 0) {
+                logDiv.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:0.85rem;">No log entries yet.</div>`;
+            } else {
+                logDiv.innerHTML = filteredLogs.slice(0, 80).map((l, idx) => `
+                    <div class="log-entry">
+                        <span>${esc(l.text)}</span>
+                        <span style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                            <span style="color:var(--text-muted); font-family:monospace; font-size:0.78rem;">${esc(l.date)}</span>
+                            <button class="btn btn-small btn-ghost edit-only" style="padding:2px 6px;" onclick="deleteLogEntry(${appData.logs.indexOf(l)})" title="Delete log">✕</button>
+                        </span>
+                    </div>`).join('');
+            }
         }
 
-        document.getElementById('advanced-architecture-container').classList.toggle('hidden', !isAdvancedOpen);
-        commitAndRender();
+        // Event delegation for stepper & chapter actions (immune to special chars in names)
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn || isViewerMode) return;
+            const { action, sub, idx, type } = btn.dataset;
+            const i = parseInt(idx, 10);
+            if (action === 'dec') decrementPendingBacklog(sub, i, type);
+            else if (action === 'inc') incrementPendingBacklog(sub, i, type);
+            else if (action === 'edit') openChapterModal(sub, i);
+            else if (action === 'max') maxOutChapter(sub, i);
+            else if (action === 'reset') resetChapterProgress(sub, i);
+            else if (action === 'drop') deleteChapter(sub, i);
+        });
+
+        // Keyboard shortcuts: Ctrl+Z Undo, Ctrl+Y / Ctrl+Shift+Z Redo, Esc closes modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeModal(); return; }
+            if (isViewerMode) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                e.preventDefault(); triggerUndo();
+            } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+                e.preventDefault(); triggerRedo();
+            }
+        });
+
+        // Startup & URL params support (?view=1&bin=...&key=...)
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(location.search);
+            const urlBin = params.get('bin');
+            const urlKey = params.get('key');
+            const urlView = params.get('view') === '1' || params.get('mode') === 'viewer';
+
+            document.getElementById('cloud-bin-id').value = urlBin || localStorage.getItem('bk_cloud_bin') || '';
+            document.getElementById('cloud-api-key').value = urlKey || localStorage.getItem('bk_cloud_api') || '';
+
+            if (urlView) toggleViewerMode(true);
+            checkAutoDailyEngine();
+            commitAndRender();
+
+            if (urlBin && urlKey) {
+                pullFromCloud(true);
+            }
+        });
     </script>
 </body>
 </html>
