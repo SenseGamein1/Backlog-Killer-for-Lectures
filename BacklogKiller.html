@@ -1908,27 +1908,31 @@
         async function pullFromCloud(silent = false) {
             const apiKey = document.getElementById('cloud-api-key').value.trim();
             const binId = document.getElementById('cloud-bin-id').value.trim();
-            if (!binId || !apiKey) {
-                if (!silent) showToast('Enter Bin ID and API/Access Key to pull', 'warn');
+            if (!binId) {
+                if (!silent) showToast('Enter a JSONBin Bin ID to pull', 'warn');
                 return;
             }
             if (!isViewerMode) {
-                localStorage.setItem('bk_cloud_api', apiKey);
+                if (apiKey) localStorage.setItem('bk_cloud_api', apiKey);
                 localStorage.setItem('bk_cloud_bin', binId);
             }
             const btn = document.getElementById('pull-cloud-btn');
             btn.disabled = true;
             btn.textContent = '⏳ Pulling...';
-            const headerName = apiKey.startsWith('$2') ? 'X-Master-Key' : 'X-Access-Key';
             try {
-                // Try X-Master-Key first; if 401/403 and looks like access key, fallback
-                let res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
-                    headers: { [headerName]: apiKey }
-                });
-                if (!res.ok && headerName === 'X-Master-Key') {
+                let res;
+                if (!apiKey) {
+                    res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`);
+                } else {
+                    const headerName = apiKey.startsWith('$2') ? 'X-Master-Key' : 'X-Access-Key';
                     res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
-                        headers: { 'X-Access-Key': apiKey }
+                        headers: { [headerName]: apiKey }
                     });
+                    if (!res.ok && headerName === 'X-Master-Key') {
+                        res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+                            headers: { 'X-Access-Key': apiKey }
+                        });
+                    }
                 }
                 if (res.ok) {
                     const data = await res.json();
@@ -2407,11 +2411,12 @@
                 dateEl.style.color = 'var(--success)';
                 modeSub.innerText = 'Zero pending backlog items.';
             } else if (netClearancePace <= 0) {
+                const needed = (incomingHrsPerWeek - paceHrsPerWeek + 1).toFixed(1);
                 weeksEl.innerText = '∞ (Stalled)';
                 weeksEl.style.color = 'var(--danger)';
                 dateEl.innerText = 'Falling Behind ⚠️';
                 dateEl.style.color = 'var(--danger)';
-                modeSub.innerText = 'Increase Target Output or switch to Self-Paced in Settings.';
+                modeSub.innerText = `Add +${needed}h/wk (or switch to Self-Paced in Settings) to start clearing.`;
             } else {
                 const weeksReq = totalStudyHours / netClearancePace;
                 const daysReq = Math.ceil(weeksReq * 7);
@@ -2421,7 +2426,7 @@
                 weeksEl.style.color = 'var(--text)';
                 dateEl.innerText = targetDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
                 dateEl.style.color = 'var(--success)';
-                modeSub.innerText = s.paceMode === 'net' ? 'Includes ongoing live batch classes.' : 'Pure backlog clearance timeline.';
+                modeSub.innerText = `${(paceHrsPerWeek / 7).toFixed(1)}h/day target · ${s.paceMode === 'net' ? 'Includes ongoing live classes.' : 'Pure backlog timeline.'}`;
             }
 
             // 7. Logs
@@ -2482,7 +2487,7 @@
             checkAutoDailyEngine();
             commitAndRender();
 
-            if (urlBin && urlKey) {
+            if (urlBin) {
                 pullFromCloud(true);
             }
         });

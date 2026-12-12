@@ -2,290 +2,1560 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Backlog Viewer ✨</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Study Progress Tracker</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e293b'/><path d='M28 52l14 14 30-32' stroke='%2310b981' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
     <style>
         :root {
-            --bg: #08090d; --bg-elevated: #0e1017; --surface: #13151f;
-            --border: #23273a; --primary: #bb86fc; --accent: #00d2ff;
-            --success: #2ecc71; --danger: #ff5c6c; --warning: #f5b942;
-            --text: #e8eaf2; --text-muted: #8b92a8;
+            --bg: #0b0d12;
+            --bg-subtle: #111520;
+            --surface: #151926;
+            --surface-2: #1c2233;
+            --border: #252c40;
+            --border-strong: #343e59;
+            --text: #eef1f7;
+            --text-secondary: #9aa4bc;
+            --text-muted: #6c768e;
+            --brand: #3b82f6;
+            --brand-soft: rgba(59, 130, 246, 0.14);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.14);
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.14);
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.28);
+            --radius: 14px;
         }
-        * { box-sizing: border-box; }
+
+        [data-theme="light"] {
+            --bg: #f4f6fa;
+            --bg-subtle: #eef1f7;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand: #2563eb;
+            --brand-soft: rgba(37, 99, 235, 0.1);
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.1);
+            --warning: #d97706;
+            --warning-soft: rgba(217, 119, 6, 0.1);
+            --danger: #dc2626;
+            --danger-soft: rgba(220, 38, 38, 0.1);
+            --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
         body {
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: var(--bg);
-            background-image:
-                radial-gradient(circle at 12% 0%, rgba(187,134,252,0.18), transparent 36%),
-                radial-gradient(circle at 88% 8%, rgba(0,210,255,0.15), transparent 32%);
             color: var(--text);
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 20px 18px 50px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
-        .top-bar h1 { margin: 0; font-size: 1.8rem; background: linear-gradient(120deg, var(--accent), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .card { background: var(--surface); padding: 20px; border-radius: 14px; margin-bottom: 18px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-        .stat-box { background: var(--bg-elevated); padding: 14px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
-        .stat-title { color: var(--text-muted); font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
-        .stat-value { font-size: 1.4rem; font-weight: 800; }
-        .progress-container { background: var(--bg-elevated); border-radius: 999px; height: 18px; width: 100%; margin: 10px 0; overflow: hidden; border: 1px solid var(--border); }
-        .progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent), var(--success)); height: 100%; width: 0%; transition: width 0.8s ease; }
-        .main-layout { display: grid; grid-template-columns: 1.85fr 1fr; gap: 18px; align-items: start; }
-        @media(max-width: 820px) { .main-layout { grid-template-columns: 1fr; } }
-        .subject-block { margin-bottom: 18px; background: var(--bg-elevated); padding: 15px; border-radius: 12px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
-        .subject-header { font-weight: 700; font-size: 1.08rem; margin-bottom: 10px; }
-        .chapter-row { background: var(--surface); padding: 13px; margin: 8px 0 0; border-radius: 10px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .chapter-row.active-hub { border-left: 4px solid var(--accent); box-shadow: 0 0 12px rgba(0,210,255,0.12); }
-        .data-segment-container { display: flex; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); flex: 1; min-width: 250px; }
-        .data-segment { flex: 1; padding: 8px 6px; text-align: center; border-right: 1px solid var(--border); }
-        .data-segment:last-child { border-right: none; }
-        .seg-title { font-size: 0.72rem; color: var(--text-muted); font-weight: 800; letter-spacing: 1px; margin-bottom: 4px; }
-        .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; font-family: ui-monospace, monospace; }
-        .badge-danger { color: var(--danger); background: rgba(255,92,108,0.12); }
-        .badge-success { color: var(--success); background: rgba(46,204,113,0.12); }
-        .badge-warning { color: var(--warning); background: rgba(245,185,66,0.12); }
-        .daily-task { background: var(--bg-elevated); padding: 11px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--border); display: flex; justify-content: space-between; font-size: 0.86rem; flex-wrap: wrap; gap: 6px; }
-        .daily-task.completed { border-left-color: var(--success); opacity: 0.7; }
-        .btn { background: var(--accent); color: #04131a; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.86rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-        .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-        input { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 0.88rem; }
+
+        .tabular { font-variant-numeric: tabular-nums; }
+
+        /* Sticky Header */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        @media (max-width: 640px) {
+            .topbar { position: static; }
+        }
+        .topbar-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--brand-soft);
+            border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+            color: var(--brand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: 0;
+            line-height: 1.2;
+        }
+        .sync-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .status-dot.live { background: var(--success); }
+        .status-dot.warn { background: var(--warning); }
+        .status-dot.err { background: var(--danger); }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 0 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+            white-space: nowrap;
+        }
+        .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: #ffffff;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--brand) 90%, #000);
+            border-color: color-mix(in srgb, var(--brand) 90%, #000);
+        }
+        .btn-icon { width: 40px; padding: 0; }
+        .btn-sm { min-height: 36px; padding: 0 11px; font-size: 0.82rem; border-radius: 8px; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinning svg { animation: spin 0.9s linear infinite; }
+
+        /* Container */
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .section-heading {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-heading svg { color: var(--text-secondary); flex-shrink: 0; }
+
+        /* Hero Overview Grid */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 860px) {
+            .hero-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Progress Card */
+        .big-metric {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .big-pct {
+            font-size: 2.35rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+        }
+        .task-ratio {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .progress-track {
+            height: 10px;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin: 14px 0 16px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--brand), var(--success));
+            border-radius: 999px;
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .mini-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 520px) {
+            .mini-stat-grid { grid-template-columns: 1fr; }
+        }
+        .mini-stat {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+        }
+        .mini-stat-label {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .mini-stat-val {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+        .mini-stat-sub {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .streak-row {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        /* Clearance Engine Card */
+        .clearance-date {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            color: var(--success);
+        }
+        .clearance-date.warn { color: var(--warning); }
+        .clearance-date.danger { color: var(--danger); }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .pill-success { background: var(--success-soft); color: var(--success); }
+        .pill-warn { background: var(--warning-soft); color: var(--warning); }
+        .pill-danger { background: var(--danger-soft); color: var(--danger); }
+        .pill-brand { background: var(--brand-soft); color: var(--brand); }
+        .pill-neutral { background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border); }
+
+        .pace-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: 14px 0 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+        }
+        @media (max-width: 560px) {
+            .pace-breakdown { grid-template-columns: 1fr; gap: 8px; }
+        }
+        .pace-cell-lbl { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+        .pace-cell-val { font-size: 0.94rem; font-weight: 700; margin-top: 1px; }
+
+        .scenario-label {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .scenario-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (max-width: 560px) {
+            .scenario-row { grid-template-columns: 1fr; }
+        }
+        .scenario-btn {
+            text-align: left;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            color: var(--text);
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+            min-height: 44px;
+        }
+        .scenario-btn:hover { border-color: var(--border-strong); }
+        .scenario-btn.active {
+            border-color: var(--brand);
+            background: var(--brand-soft);
+        }
+        .scenario-btn strong { display: block; font-size: 0.78rem; }
+        .scenario-btn span { display: block; font-size: 0.74rem; color: var(--text-secondary); }
+
+        .dist-bar {
+            display: flex;
+            height: 7px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: var(--bg-subtle);
+            margin-top: 14px;
+            gap: 2px;
+        }
+        .dist-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 7px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            margin-right: 5px;
+        }
+
+        /* Subject Strip */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .subject-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 15px;
+            cursor: pointer;
+            text-align: left;
+            color: var(--text);
+            transition: border-color 0.15s, transform 0.15s;
+            width: 100%;
+        }
+        .subject-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+        .subject-card.selected { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+        .sub-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .sub-name { font-weight: 700; font-size: 0.96rem; display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .sub-dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; }
+        .sub-bar { height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; margin-bottom: 8px; }
+        .sub-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+        .sub-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-secondary); }
+
+        /* Main Two-Column Body */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        /* Filters */
+        .controls-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+        }
+        .search-wrap svg {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .input {
+            width: 100%;
+            min-height: 44px;
+            background: var(--bg-subtle);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 16px; /* Prevents iOS/Android Chrome auto-zoom */
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .search-wrap .input { padding-left: 36px; min-height: 40px; font-size: 0.92rem; }
+        @media (max-width: 600px) {
+            .search-wrap .input { min-height: 44px; font-size: 16px; }
+        }
+        .input:focus { border-color: var(--brand); }
+
+        .tab-group {
+            display: inline-flex;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 2px;
+        }
+        .tab-btn {
+            min-height: 34px;
+            padding: 0 11px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Chapter List */
+        .subject-group { margin-bottom: 18px; }
+        .subject-group:last-child { margin-bottom: 0; }
+        .subject-group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 0.94rem;
+        }
+        .chapter-item {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 13px 14px;
+            margin-bottom: 10px;
+            transition: border-color 0.15s;
+        }
+        .chapter-item.studying-now {
+            border-left: 3px solid var(--brand);
+            background: color-mix(in srgb, var(--brand-soft) 35%, var(--surface-2));
+        }
+        .chapter-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .chapter-title { font-weight: 700; font-size: 0.95rem; }
+        .chapter-note { font-size: 0.8rem; color: var(--text-secondary); margin-top: 3px; }
+        .chapter-bar {
+            height: 5px;
+            border-radius: 999px;
+            background: var(--bg);
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .chapter-bar-fill { height: 100%; border-radius: 999px; background: var(--success); }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (max-width: 480px) {
+            .metrics-row { grid-template-columns: 1fr; gap: 6px; }
+        }
+        .metric-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+        .metric-pill-lbl { color: var(--text-muted); font-weight: 600; font-size: 0.74rem; }
+        .metric-pill-val { font-weight: 700; }
+
+        /* Sidebar Queue & Logs */
+        .queue-item {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .queue-item.done { opacity: 0.68; }
+        .queue-checks {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .chk-badge { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+        .chk-badge.ok { color: var(--success); }
+
+        .log-list {
+            max-height: 310px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .log-item {
+            padding: 9px 11px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 0.82rem;
+        }
+        .log-time { font-size: 0.73rem; color: var(--text-muted); margin-top: 3px; }
+
+        /* Bottom Cloud Connect Section */
+        .cloud-footer {
+            margin-top: 26px;
+            border-top: 1px solid var(--border);
+            padding-top: 22px;
+        }
+        .cloud-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        @media (max-width: 640px) {
+            .cloud-form-grid { grid-template-columns: 1fr; }
+        }
+        .field-lbl {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .cloud-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        @media (max-width: 520px) {
+            .cloud-actions .btn { flex: 1 1 calc(50% - 4px); }
+        }
+        .inline-alert {
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            display: none;
+        }
+        .inline-alert.show { display: block; }
+        .inline-alert.ok { background: var(--success-soft); color: var(--success); }
+        .inline-alert.err { background: var(--danger-soft); color: var(--danger); }
+        .inline-alert.info { background: var(--brand-soft); color: var(--brand); }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 14px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
         .hidden { display: none !important; }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border-strong);
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 100;
+            max-width: calc(100vw - 32px);
+            text-align: center;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
-    <div class="top-bar">
-        <h1>Backlog Viewer ✨</h1>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span id="last-sync-time" style="font-size:0.84rem; color:var(--text-muted);">Ready</span>
-            <button class="btn" onclick="fetchData()">🔄 Refresh</button>
-            <a class="btn btn-ghost" href="BacklogKiller.html">✏️ Open Editor</a>
-        </div>
-    </div>
 
-    <div id="config-card" class="card">
-        <h3 style="margin:0 0 8px; color:var(--accent);">Connect a Cloud Bin</h3>
-        <p style="margin:0 0 12px; font-size:0.85rem; color:var(--text-muted);">
-            Enter your JSONBin.io Bin ID and Read-Only Access Key (or pass <code>?bin=...&amp;key=...</code> in the URL), or load your local browser data.
-        </p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="v-bin-id" placeholder="Bin ID" style="flex:1; min-width:160px;">
-            <input type="password" id="v-api-key" placeholder="Read-Only Access Key / Master Key" style="flex:1; min-width:180px;">
-            <button class="btn" onclick="fetchData()">☁️ Load Cloud</button>
-            <button class="btn btn-ghost" onclick="loadLocalFallback()">💻 Load Local</button>
-        </div>
-    </div>
+    <!-- Top Navigation Bar (Strict Read-Only Tracker: No Editor links) -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Study Progress Tracker</h1>
+                    <div class="sync-meta">
+                        <span class="status-dot" id="sync-dot"></span>
+                        <span id="sync-status-text">Initializing...</span>
+                    </div>
+                </div>
+            </div>
 
-    <div class="card" style="border-color: rgba(0,210,255,0.35);">
-        <h2 style="text-align:center; margin-top:0; color:var(--primary);">📊 Global Clearance Status</h2>
-        <div class="progress-container"><div id="v-progress" class="progress-bar"></div></div>
-        <p style="text-align:center; margin:4px 0 16px;">Syllabus Clearance: <span id="v-pct" style="font-weight:900; color:var(--success); font-size:1.15rem;">0%</span></p>
-        <div class="grid-3">
-            <div class="stat-box">
-                <div class="stat-title">Total Active Backlog</div>
-                <div class="stat-value" id="v-backlog-count" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">—</div>
-                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Items left to clear</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-title">Est. Workload</div>
-                <div class="stat-value" id="v-time" style="color:var(--accent); font-family:monospace;">0h</div>
-                <div id="v-pace-sub" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;"></div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-title">Expected Clearance Date</div>
-                <div class="stat-value" id="v-date" style="color:var(--success);">—</div>
-                <div id="v-weeks" style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">0 Weeks</div>
+            <div class="topbar-actions">
+                <button class="btn btn-sm" id="copy-summary-btn" onclick="copySummaryReport()" title="Copy progress summary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Share Summary</span>
+                </button>
+                <button class="btn btn-sm btn-primary" id="refresh-btn" onclick="refreshFromSource()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    <span>Refresh</span>
+                </button>
+                <button class="btn btn-icon btn-sm" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle Light/Dark theme" title="Switch Light / Dark theme"></button>
             </div>
         </div>
-    </div>
+    </header>
 
-    <div class="main-layout">
-        <div>
-            <h3 style="margin:0 0 12px; color:var(--primary);">📚 Pending Subject Architecture</h3>
-            <div id="v-subjects-container"></div>
-        </div>
-        <div>
-            <div class="card" style="padding:15px;">
-                <h3 style="margin:0 0 12px; font-size:1.02rem; color:var(--primary);">📅 Live Queue</h3>
-                <div id="v-daily-container"></div>
+    <main class="container">
+        <!-- Hero Overview -->
+        <section class="hero-grid">
+            <!-- Overall Progress -->
+            <div class="card">
+                <div class="card-title-row">
+                    <h2 class="section-heading">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Overall Course Progress
+                    </h2>
+                    <span class="pill pill-neutral tabular" id="total-tasks-pill">0 / 0 tasks</span>
+                </div>
+
+                <div class="big-metric">
+                    <div class="big-pct tabular" id="overall-pct">0%</div>
+                    <div class="task-ratio tabular" id="overall-sub">0 remaining across active subjects</div>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="overall-bar"></div>
+                </div>
+
+                <div class="mini-stat-grid">
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">Lectures Left</div>
+                        <div class="mini-stat-val tabular" id="rem-lec" style="color:var(--danger);">0</div>
+                        <div class="mini-stat-sub tabular" id="rem-lec-hrs">0 hrs</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">Practice (DPPs)</div>
+                        <div class="mini-stat-val tabular" id="rem-dpp" style="color:var(--brand);">0</div>
+                        <div class="mini-stat-sub tabular" id="rem-dpp-hrs">0 hrs</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">Homework Sets</div>
+                        <div class="mini-stat-val tabular" id="rem-hw" style="color:var(--warning);">0</div>
+                        <div class="mini-stat-sub tabular" id="rem-hw-hrs">0 hrs</div>
+                    </div>
+                </div>
+
+                <div class="streak-row">
+                    <span id="streak-info">Consistency: No recent completions logged</span>
+                    <span class="tabular" id="total-hours-badge" style="font-weight:700; color:var(--text);">0.0 hrs total work left</span>
+                </div>
             </div>
-            <div class="card" style="padding:15px;">
-                <h3 style="margin:0 0 12px; font-size:1.02rem; color:var(--primary);">📜 Recent Logs</h3>
-                <div id="v-logs-container" style="max-height:260px; overflow-y:auto; font-size:0.84rem; color:var(--text-muted);"></div>
+
+            <!-- Expected Clearance Date Engine -->
+            <div class="card">
+                <div class="card-title-row">
+                    <h2 class="section-heading">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Expected Clearance Date
+                    </h2>
+                    <span class="pill pill-success" id="pace-health-pill">Calculating</span>
+                </div>
+
+                <div class="clearance-date tabular" id="clearance-date">—</div>
+                <div id="clearance-subtitle" style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;"></div>
+
+                <div class="pace-breakdown">
+                    <div>
+                        <div class="pace-cell-lbl">Weekly Study Target</div>
+                        <div class="pace-cell-val tabular" id="pb-target">0 hrs/wk</div>
+                    </div>
+                    <div>
+                        <div class="pace-cell-lbl">New Live Classes</div>
+                        <div class="pace-cell-val tabular" id="pb-incoming">0 hrs/wk</div>
+                    </div>
+                    <div>
+                        <div class="pace-cell-lbl">Net Backlog Speed</div>
+                        <div class="pace-cell-val tabular" id="pb-net">0 hrs/wk</div>
+                    </div>
+                </div>
+
+                <div class="scenario-label">Preview Completion Forecast (Read-Only Simulation)</div>
+                <div class="scenario-row" id="scenario-row"></div>
+
+                <div class="dist-bar" id="effort-dist-bar"></div>
+                <div class="dist-legend" id="effort-dist-legend"></div>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <!-- Subject Breakdown Cards -->
+        <section>
+            <div class="card-title-row" style="margin-bottom:10px;">
+                <h2 class="section-heading">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    Subjects Overview
+                </h2>
+                <span style="font-size:0.8rem; color:var(--text-muted);" id="subject-filter-hint">Tap a subject to filter chapters</span>
+            </div>
+            <div class="subject-grid" id="subject-grid"></div>
+        </section>
+
+        <!-- Chapter Progress + Daily Queue & Logs -->
+        <section class="main-layout">
+            <!-- Left: Chapter Details -->
+            <div class="card">
+                <div class="card-title-row">
+                    <h2 class="section-heading">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        Chapter-by-Chapter Breakdown
+                    </h2>
+                    <span class="pill pill-neutral tabular" id="chapter-count-pill">0 chapters</span>
+                </div>
+
+                <div class="controls-bar">
+                    <div class="search-wrap">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" class="input" id="ch-search" placeholder="Search chapter or note..." oninput="renderAll()">
+                    </div>
+                    <div class="tab-group" role="tablist" aria-label="Chapter status filter">
+                        <button class="tab-btn active" onclick="setStatusFilter('pending', this)">Pending</button>
+                        <button class="tab-btn" onclick="setStatusFilter('completed', this)">Completed</button>
+                        <button class="tab-btn" onclick="setStatusFilter('all', this)">All</button>
+                    </div>
+                </div>
+
+                <div id="chapters-list"></div>
+            </div>
+
+            <!-- Right: Today's Queue & Recent Activity -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="card">
+                    <div class="card-title-row">
+                        <h2 class="section-heading">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Today's Study Queue
+                        </h2>
+                        <span class="pill pill-neutral tabular" id="queue-count-pill">0</span>
+                    </div>
+                    <div id="queue-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title-row">
+                        <h2 class="section-heading">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Recent Activity &amp; Notes
+                        </h2>
+                        <div class="tab-group">
+                            <button class="tab-btn active" onclick="setLogMode('all', this)">All</button>
+                            <button class="tab-btn" onclick="setLogMode('notes', this)">Notes</button>
+                        </div>
+                    </div>
+                    <div class="log-list" id="log-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lowermost Section: Connect a Cloud Bin -->
+        <section class="cloud-footer" id="cloud-connect-section">
+            <div class="card">
+                <div class="card-title-row" style="margin-bottom:6px;">
+                    <h2 class="section-heading">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                        Connect a Cloud Bin
+                    </h2>
+                    <span class="pill pill-neutral" id="cloud-source-badge">Not connected</span>
+                </div>
+                <p style="margin:0; font-size:0.84rem; color:var(--text-secondary);">
+                    Parents and mentors can view live synced progress by entering the student's <strong>JSONBin.io Bin ID</strong> and optional <strong>Read-Only Access Key</strong> below (or opening a shared <code>?bin=...</code> link).
+                </p>
+
+                <div class="cloud-form-grid">
+                    <div>
+                        <label class="field-lbl" for="v-bin-id">JSONBin Bin ID</label>
+                        <input type="text" class="input" id="v-bin-id" placeholder="e.g. 665b1234abcd..." autocomplete="off">
+                    </div>
+                    <div>
+                        <label class="field-lbl" for="v-api-key">Read-Only Access Key (optional for public bins)</label>
+                        <input type="password" class="input" id="v-api-key" placeholder="Leave blank if bin is public" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="cloud-actions">
+                    <button class="btn btn-primary" onclick="connectAndLoadCloud()">Connect &amp; Load Cloud</button>
+                    <button class="btn" onclick="loadLocalData(true)">Load Local Browser Data</button>
+                    <button class="btn" onclick="loadSampleData()">View Sample Preview</button>
+                    <button class="btn" onclick="clearSavedCloud()">Clear Saved Bin</button>
+                </div>
+
+                <div class="inline-alert" id="cloud-alert"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
-        function esc(s) {
-            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        const SAMPLE_DATA = {
+            settings: {
+                targetPace: 68.5,
+                paceMode: 'net',
+                lecHours: 2.0,
+                playbackSpeed: 1.0,
+                dppHours: 0.5,
+                defaultHwHours: 1.0,
+                incomingLecPerWk: 18,
+                incomingDppPerWk: 4,
+                incomingHwPerWk: 18
+            },
+            activeQuickHub: { "Physics": 1, "Maths": 1, "Chemistry": 1 },
+            subjects: {
+                "Physics": {
+                    active: true, color: "#ef4444", hwHours: 0.5,
+                    chapters: [
+                        { chNum: "01", name: "Mathematical Tools", totalLec: 7, doneLec: 7, totalDpp: 3, doneDpp: 3, totalHw: 7, doneHw: 7, priority: "normal", notes: "" },
+                        { chNum: "02", name: "Motion in a Straight Line", totalLec: 7, doneLec: 5, totalDpp: 6, doneDpp: 3, totalHw: 7, doneHw: 4, priority: "high", notes: "Revise relative velocity graphs" },
+                        { chNum: "03", name: "Laws of Motion", totalLec: 10, doneLec: 2, totalDpp: 7, doneDpp: 1, totalHw: 10, doneHw: 1, priority: "high", notes: "" }
+                    ]
+                },
+                "Maths": {
+                    active: true, color: "#3b82f6", hwHours: 1.0,
+                    chapters: [
+                        { chNum: "01", name: "Basic Mathematics", totalLec: 16, doneLec: 16, totalDpp: 8, doneDpp: 6, totalHw: 16, doneHw: 16, priority: "normal", notes: "" },
+                        { chNum: "02", name: "Quadratic Equations", totalLec: 10, doneLec: 6, totalDpp: 5, doneDpp: 2, totalHw: 10, doneHw: 5, priority: "normal", notes: "" }
+                    ]
+                },
+                "Chemistry": {
+                    active: true, color: "#10b981", hwHours: 1.0,
+                    chapters: [
+                        { chNum: "01", name: "Some Basic Concepts", totalLec: 13, doneLec: 13, totalDpp: 9, doneDpp: 9, totalHw: 13, doneHw: 13, priority: "normal", notes: "" },
+                        { chNum: "02", name: "Redox Reactions", totalLec: 6, doneLec: 3, totalDpp: 5, doneDpp: 2, totalHw: 6, doneHw: 3, priority: "normal", notes: "" }
+                    ]
+                }
+            },
+            dailyTasks: [
+                { subject: "Physics", chapter: "CH-02: Motion in a Straight Line", lec: true, dpp: false, hw: true },
+                { subject: "Maths", chapter: "CH-02: Quadratic Equations", lec: true, dpp: true, hw: false }
+            ],
+            logs: [
+                { date: "Today 09:30 AM", text: "📝 Note: Completed Motion in a Straight Line Lecture 5 & HW", type: "note" },
+                { date: "Yesterday 08:15 PM", text: "📊 Mock Test: Scored 194/300 in Sunday Minor Test", type: "note" }
+            ],
+            stats: { dailyCleared: {} }
+        };
+
+        let currentData = null;
+        let currentSourceMode = 'sample'; // 'cloud' | 'local' | 'sample'
+        let selectedSubject = 'all';
+        let statusFilter = 'pending';
+        let logMode = 'all';
+        let simulatedPaceOffset = 0; // 0 = saved target, +7 = +1h/day, +14 = +2h/day
+
+        function esc(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        async function fetchData() {
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function showCloudAlert(msg, kind = 'info') {
+            const el = document.getElementById('cloud-alert');
+            el.className = `inline-alert show ${kind}`;
+            el.textContent = msg;
+        }
+
+        function setSyncStatus(text, dotState = 'warn') {
+            document.getElementById('sync-status-text').textContent = text;
+            const dot = document.getElementById('sync-dot');
+            dot.className = 'status-dot ' + dotState;
+        }
+
+        /* Theme */
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : '');
+            const btn = document.getElementById('theme-btn');
+            if (theme === 'light') {
+                btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+            } else {
+                btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+            }
+        }
+
+        function toggleTheme() {
+            const current = localStorage.getItem('bk_viewer_theme') === 'light' ? 'light' : 'dark';
+            const next = current === 'light' ? 'dark' : 'light';
+            localStorage.setItem('bk_viewer_theme', next);
+            applyTheme(next);
+        }
+
+        /* Data Normalization */
+        function normalizeData(raw) {
+            const s = {
+                targetPace: 68.5,
+                paceMode: 'net',
+                lecHours: 2.0,
+                playbackSpeed: 1.0,
+                dppHours: 0.5,
+                defaultHwHours: 1.0,
+                incomingLecPerWk: 18,
+                incomingDppPerWk: 4,
+                incomingHwPerWk: 18,
+                ...(raw?.settings || {})
+            };
+            const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+            const subjects = {};
+            let idx = 0;
+            for (const name in (raw?.subjects || {})) {
+                const sub = raw.subjects[name] || {};
+                const hwH = sub.hwHours !== undefined
+                    ? Number(sub.hwHours)
+                    : (name.toLowerCase().includes('phys') && !name.toLowerCase().includes('chem') ? 0.5 : s.defaultHwHours);
+                const chapters = Array.isArray(sub.chapters) ? sub.chapters.map((c, i) => {
+                    const tL = Math.max(0, Number(c.totalLec) || 0);
+                    const dL = Math.min(tL, Math.max(0, Number(c.doneLec) || 0));
+                    const tD = Math.max(0, Number(c.totalDpp) || 0);
+                    const dD = Math.min(tD, Math.max(0, Number(c.doneDpp) || 0));
+                    const tH = c.totalHw !== undefined ? Math.max(0, Number(c.totalHw) || 0) : tL;
+                    const dH = c.doneHw !== undefined ? Math.min(tH, Math.max(0, Number(c.doneHw) || 0)) : dL;
+                    return {
+                        chNum: c.chNum || String(i + 1).padStart(2, '0'),
+                        name: c.name || `Chapter ${i + 1}`,
+                        totalLec: tL, doneLec: dL,
+                        totalDpp: tD, doneDpp: dD,
+                        totalHw: tH, doneHw: dH,
+                        priority: c.priority || 'normal',
+                        notes: c.notes || ''
+                    };
+                }) : [];
+                subjects[name] = {
+                    active: sub.active !== false,
+                    color: sub.color || palette[idx % palette.length],
+                    hwHours: hwH,
+                    chapters
+                };
+                idx++;
+            }
+            return {
+                settings: s,
+                activeQuickHub: raw?.activeQuickHub || {},
+                subjects,
+                dailyTasks: Array.isArray(raw?.dailyTasks) ? raw.dailyTasks : [],
+                logs: Array.isArray(raw?.logs) ? raw.logs : [],
+                stats: raw?.stats || { dailyCleared: {} }
+            };
+        }
+
+        function computeStreak(stats) {
+            const cleared = stats?.dailyCleared || {};
+            const now = new Date();
+            const todayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+            const d = new Date(now);
+            if (!cleared[todayKey]) d.setDate(d.getDate() - 1);
+            let streak = 0;
+            for (let i = 0; i < 365; i++) {
+                const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                if ((cleared[k] || 0) > 0) {
+                    streak++;
+                    d.setDate(d.getDate() - 1);
+                } else break;
+            }
+            return { streak, todayCount: cleared[todayKey] || 0 };
+        }
+
+        function computeForecast(totalStudyHours, incomingHrsPerWeek, paceHrs) {
+            if (totalStudyHours <= 0) {
+                return { status: 'clean', label: 'All Caught Up', dateText: 'Completed', subText: 'Zero pending backlog remaining.', net: paceHrs - incomingHrsPerWeek, weeks: 0, days: 0 };
+            }
+            const net = paceHrs - incomingHrsPerWeek;
+            if (net <= 0) {
+                const needed = (incomingHrsPerWeek - paceHrs + 1).toFixed(1);
+                return { status: 'danger', label: 'Falling Behind', dateText: 'Pace Below Intake', subText: `Add +${needed} hrs/wk to start reducing backlog.`, net, weeks: Infinity, days: Infinity };
+            }
+            const weeks = totalStudyHours / net;
+            const days = Math.ceil(weeks * 7);
+            const target = new Date();
+            target.setDate(target.getDate() + days);
+            const dateText = target.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            const status = net < 5 ? 'warn' : 'live';
+            const label = net < 5 ? 'Tight Margin' : 'On Track';
+            return {
+                status,
+                label,
+                dateText,
+                subText: `${days} day${days === 1 ? '' : 's'} (${weeks.toFixed(1)} weeks) at ${(paceHrs / 7).toFixed(1)} hrs/day`,
+                net,
+                weeks,
+                days
+            };
+        }
+
+        function selectScenario(offset) {
+            simulatedPaceOffset = offset;
+            renderAll();
+        }
+
+        function selectSubject(subName) {
+            selectedSubject = selectedSubject === subName ? 'all' : subName;
+            renderAll();
+        }
+
+        function setStatusFilter(mode, btn) {
+            statusFilter = mode;
+            btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAll();
+        }
+
+        function setLogMode(mode, btn) {
+            logMode = mode;
+            btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAll();
+        }
+
+        /* Rendering */
+        function renderAll() {
+            if (!currentData) return;
+            const d = currentData;
+            const s = d.settings;
+            const effLec = s.lecHours / (s.playbackSpeed || 1);
+
+            const activeSubs = Object.keys(d.subjects).filter(k => d.subjects[k].active);
+            const activeSubCount = activeSubs.length || 1;
+            if (selectedSubject !== 'all' && !d.subjects[selectedSubject]) selectedSubject = 'all';
+
+            let totalItems = 0, doneItems = 0;
+            let bLec = 0, bDpp = 0, bHw = 0;
+            let lecHrs = 0, dppHrs = 0, hwHrs = 0;
+            let dtHwHrs = 0;
+
+            const subjectStats = [];
+            const effortBySub = [];
+
+            activeSubs.forEach(subName => {
+                const sub = d.subjects[subName];
+                let sTotal = 0, sDone = 0, sLec = 0, sDpp = 0, sHw = 0, sHrs = 0;
+
+                sub.chapters.forEach(ch => {
+                    sTotal += ch.totalLec + ch.totalDpp + ch.totalHw;
+                    sDone += ch.doneLec + ch.doneDpp + ch.doneHw;
+                    const lB = ch.totalLec - ch.doneLec;
+                    const dB = ch.totalDpp - ch.doneDpp;
+                    const hB = ch.totalHw - ch.doneHw;
+                    sLec += lB; sDpp += dB; sHw += hB;
+                    const cHrs = (lB * effLec) + (dB * s.dppHours) + (hB * sub.hwHours);
+                    sHrs += cHrs;
+                    lecHrs += lB * effLec;
+                    dppHrs += dB * s.dppHours;
+                    hwHrs += hB * sub.hwHours;
+                });
+
+                totalItems += sTotal; doneItems += sDone;
+                bLec += sLec; bDpp += sDpp; bHw += sHw;
+                const pct = sTotal > 0 ? Math.round((sDone / sTotal) * 100) : 0;
+                subjectStats.push({ name: subName, color: sub.color, total: sTotal, done: sDone, pct, remLec: sLec, remDpp: sDpp, remHw: sHw, hrs: sHrs });
+                if (sHrs > 0) effortBySub.push({ name: subName, color: sub.color, hrs: sHrs });
+            });
+
+            // Unlinked daily tasks
+            (d.dailyTasks || []).forEach(t => {
+                if (!t.linkedSub) {
+                    totalItems += 3;
+                    if (t.lec) doneItems++; else { bLec++; lecHrs += effLec; }
+                    if (t.dpp) doneItems++; else { bDpp++; dppHrs += s.dppHours; }
+                    if (t.hw) doneItems++; else {
+                        bHw++;
+                        const hwW = t.subject?.toLowerCase().includes('phys') && !t.subject?.toLowerCase().includes('chem') ? 0.5 : s.defaultHwHours;
+                        hwHrs += hwW; dtHwHrs += hwW;
+                    }
+                }
+            });
+
+            const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+            const totalPending = bLec + bDpp + bHw;
+            const totalStudyHours = lecHrs + dppHrs + hwHrs;
+
+            document.getElementById('overall-pct').textContent = `${pct}%`;
+            document.getElementById('overall-bar').style.width = `${pct}%`;
+            document.getElementById('total-tasks-pill').textContent = `${doneItems} / ${totalItems} tasks`;
+            document.getElementById('overall-sub').textContent = totalPending > 0
+                ? `${totalPending} pending tasks across ${activeSubs.length} active subject${activeSubs.length===1?'':'s'}`
+                : 'Everything in active subjects is completed';
+
+            document.getElementById('rem-lec').textContent = bLec;
+            document.getElementById('rem-lec-hrs').textContent = `${lecHrs.toFixed(1)} hrs`;
+            document.getElementById('rem-dpp').textContent = bDpp;
+            document.getElementById('rem-dpp-hrs').textContent = `${dppHrs.toFixed(1)} hrs`;
+            document.getElementById('rem-hw').textContent = bHw;
+            document.getElementById('rem-hw-hrs').textContent = `${hwHrs.toFixed(1)} hrs`;
+            document.getElementById('total-hours-badge').textContent = `${totalStudyHours.toFixed(1)} hrs total remaining`;
+
+            const { streak, todayCount } = computeStreak(d.stats);
+            document.getElementById('streak-info').textContent = (streak > 0 || todayCount > 0)
+                ? `Streak: ${streak} day${streak===1?'':'s'} · Cleared today: ${todayCount}`
+                : 'Live read-only view · Updated automatically by student';
+
+            // Clearance Engine
+            let incomingHrs = 0;
+            if (s.paceMode === 'net') {
+                let inHw = 0;
+                activeSubs.forEach(name => {
+                    inHw += (s.incomingHwPerWk / activeSubCount) * d.subjects[name].hwHours;
+                });
+                incomingHrs = (s.incomingLecPerWk * effLec) + (s.incomingDppPerWk * s.dppHours) + inHw;
+            }
+            const basePace = Number(s.targetPace) || 68.5;
+            const activePace = Math.max(1, basePace + simulatedPaceOffset);
+            const forecast = computeForecast(totalStudyHours, incomingHrs, activePace);
+
+            const dateEl = document.getElementById('clearance-date');
+            dateEl.textContent = forecast.dateText;
+            dateEl.className = 'clearance-date tabular' + (forecast.status === 'warn' ? ' warn' : forecast.status === 'danger' ? ' danger' : '');
+            document.getElementById('clearance-subtitle').textContent = forecast.subText;
+
+            const healthPill = document.getElementById('pace-health-pill');
+            healthPill.textContent = forecast.label;
+            healthPill.className = 'pill ' + (forecast.status === 'danger' ? 'pill-danger' : forecast.status === 'warn' ? 'pill-warn' : 'pill-success');
+
+            document.getElementById('pb-target').textContent = `${activePace.toFixed(1)} hrs/wk`;
+            document.getElementById('pb-incoming').textContent = s.paceMode === 'net' ? `${incomingHrs.toFixed(1)} hrs/wk` : '0 hrs/wk (Self)';
+            const netEl = document.getElementById('pb-net');
+            netEl.textContent = `${forecast.net >= 0 ? '+' : ''}${forecast.net.toFixed(1)} hrs/wk`;
+            netEl.style.color = forecast.net > 0 ? 'var(--success)' : 'var(--danger)';
+
+            // Interactive Scenarios
+            const scenarios = [
+                { offset: 0, title: `Saved (${basePace}h)` },
+                { offset: 7, title: `+1 hr/day (${(basePace+7).toFixed(0)}h)` },
+                { offset: 14, title: `+2 hrs/day (${(basePace+14).toFixed(0)}h)` }
+            ];
+            document.getElementById('scenario-row').innerHTML = scenarios.map(sc => {
+                const f = computeForecast(totalStudyHours, incomingHrs, basePace + sc.offset);
+                const shortDate = f.status === 'clean' ? 'Done' : f.status === 'danger' ? 'Stalled' : `${f.days}d (${f.dateText.replace(/, \d{4}$/, '')})`;
+                return `
+                    <button class="scenario-btn ${simulatedPaceOffset === sc.offset ? 'active' : ''}" onclick="selectScenario(${sc.offset})">
+                        <strong>${esc(sc.title)}</strong>
+                        <span class="tabular">${esc(shortDate)}</span>
+                    </button>`;
+            }).join('');
+
+            // Effort Distribution Bar
+            const distBar = document.getElementById('effort-dist-bar');
+            const distLeg = document.getElementById('effort-dist-legend');
+            if (totalStudyHours > 0 && effortBySub.length > 0) {
+                distBar.innerHTML = effortBySub.map(e => `<div style="width:${(e.hrs/totalStudyHours)*100}%; background:${esc(e.color)};" title="${esc(e.name)}: ${e.hrs.toFixed(1)}h"></div>`).join('');
+                distLeg.innerHTML = effortBySub.map(e => `<span class="tabular"><span class="legend-dot" style="background:${esc(e.color)};"></span>${esc(e.name)} (${Math.round((e.hrs/totalStudyHours)*100)}%)</span>`).join('');
+            } else {
+                distBar.innerHTML = '<div style="width:100%; background:var(--success);"></div>';
+                distLeg.innerHTML = '<span>All active subjects cleared</span>';
+            }
+
+            // Subjects Grid
+            const subGrid = document.getElementById('subject-grid');
+            subGrid.innerHTML = subjectStats.map(st => {
+                const isSel = selectedSubject === st.name;
+                return `
+                    <button class="subject-card ${isSel ? 'selected' : ''}" data-sub="${esc(st.name)}" onclick="selectSubject(this.dataset.sub)">
+                        <div class="sub-top">
+                            <span class="sub-name"><span class="sub-dot" style="background:${esc(st.color)};"></span>${esc(st.name)}</span>
+                            <strong class="tabular" style="color:${esc(st.color)};">${st.pct}%</strong>
+                        </div>
+                        <div class="sub-bar"><div class="sub-bar-fill" style="width:${st.pct}%; background:${esc(st.color)};"></div></div>
+                        <div class="sub-meta tabular">
+                            <span>${st.remLec}L · ${st.remDpp}D · ${st.remHw}H left</span>
+                            <span>${st.hrs.toFixed(1)}h</span>
+                        </div>
+                    </button>`;
+            }).join('') || '<div class="card empty-state">No active subjects found.</div>';
+
+            document.getElementById('subject-filter-hint').textContent = selectedSubject === 'all'
+                ? 'Tap a subject to filter chapters'
+                : `Filtered: ${selectedSubject} (tap again to show all)`;
+
+            // Chapters List
+            const q = (document.getElementById('ch-search').value || '').trim().toLowerCase();
+            const chList = document.getElementById('chapters-list');
+            let chHTML = '';
+            let shownCount = 0;
+
+            const subsToShow = selectedSubject === 'all' ? activeSubs : [selectedSubject];
+            subsToShow.forEach(subName => {
+                const sub = d.subjects[subName];
+                if (!sub) return;
+                let itemsHTML = '';
+                sub.chapters.forEach((ch, idx) => {
+                    const lB = ch.totalLec - ch.doneLec;
+                    const dB = ch.totalDpp - ch.doneDpp;
+                    const hB = ch.totalHw - ch.doneHw;
+                    const chTotal = ch.totalLec + ch.totalDpp + ch.totalHw;
+                    const chDone = ch.doneLec + ch.doneDpp + ch.doneHw;
+                    const isComplete = chTotal > 0 && (lB + dB + hB) === 0;
+
+                    if (statusFilter === 'pending' && isComplete) return;
+                    if (statusFilter === 'completed' && !isComplete) return;
+                    if (q && !ch.name.toLowerCase().includes(q) && !ch.chNum.toLowerCase().includes(q) && !(ch.notes || '').toLowerCase().includes(q) && !subName.toLowerCase().includes(q)) return;
+
+                    shownCount++;
+                    const cPct = chTotal > 0 ? Math.round((chDone / chTotal) * 100) : 0;
+                    const isHub = d.activeQuickHub && d.activeQuickHub[subName] === idx;
+
+                    itemsHTML += `
+                        <div class="chapter-item ${isHub ? 'studying-now' : ''}">
+                            <div class="chapter-top">
+                                <div>
+                                    <div class="chapter-title">CH-${esc(ch.chNum)}: ${esc(ch.name)}</div>
+                                    ${ch.notes ? `<div class="chapter-note">${esc(ch.notes)}</div>` : ''}
+                                </div>
+                                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                    ${isHub ? '<span class="pill pill-brand">Current Focus</span>' : ''}
+                                    ${ch.priority === 'high' ? '<span class="pill pill-danger">High Priority</span>' : ch.priority === 'revision' ? '<span class="pill pill-warn">Revision</span>' : ''}
+                                    ${isComplete ? '<span class="pill pill-success">Completed</span>' : `<span class="pill pill-neutral tabular">${cPct}%</span>`}
+                                </div>
+                            </div>
+                            <div class="chapter-bar"><div class="chapter-bar-fill" style="width:${cPct}%; background:${isComplete?'var(--success)':esc(sub.color)};"></div></div>
+                            <div class="metrics-row tabular">
+                                <div class="metric-pill">
+                                    <span class="metric-pill-lbl">LECTURES</span>
+                                    <span class="metric-pill-val" style="color:${lB>0?'var(--danger)':'var(--success)'};">${lB>0?lB+' left':'Done'} <small style="color:var(--text-muted); font-weight:500;">(${ch.doneLec}/${ch.totalLec})</small></span>
+                                </div>
+                                <div class="metric-pill">
+                                    <span class="metric-pill-lbl">DPPs</span>
+                                    <span class="metric-pill-val" style="color:${dB>0?'var(--brand)':'var(--success)'};">${dB>0?dB+' left':'Done'} <small style="color:var(--text-muted); font-weight:500;">(${ch.doneDpp}/${ch.totalDpp})</small></span>
+                                </div>
+                                <div class="metric-pill">
+                                    <span class="metric-pill-lbl">HOMEWORK</span>
+                                    <span class="metric-pill-val" style="color:${hB>0?'var(--warning)':'var(--success)'};">${hB>0?hB+' left':'Done'} <small style="color:var(--text-muted); font-weight:500;">(${ch.doneHw}/${ch.totalHw})</small></span>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+
+                if (itemsHTML) {
+                    chHTML += `
+                        <div class="subject-group">
+                            <div class="subject-group-head">
+                                <span style="display:flex; align-items:center; gap:7px;"><span class="sub-dot" style="background:${esc(sub.color)};"></span>${esc(subName)}</span>
+                            </div>
+                            ${itemsHTML}
+                        </div>`;
+                }
+            });
+
+            chList.innerHTML = chHTML || `<div class="empty-state">No ${statusFilter === 'all' ? '' : statusFilter + ' '}chapters match this filter.</div>`;
+            document.getElementById('chapter-count-pill').textContent = `${shownCount} chapter${shownCount === 1 ? '' : 's'}`;
+
+            // Today's Queue
+            const queueEl = document.getElementById('queue-list');
+            const tasks = d.dailyTasks || [];
+            document.getElementById('queue-count-pill').textContent = tasks.length;
+            if (tasks.length === 0) {
+                queueEl.innerHTML = '<div class="empty-state" style="padding:14px;">No tasks queued for today.</div>';
+            } else {
+                queueEl.innerHTML = tasks.map(t => {
+                    const done = t.lec && t.dpp && t.hw;
+                    return `
+                        <div class="queue-item ${done ? 'done' : ''}">
+                            <div style="font-weight:700; font-size:0.86rem;">${esc(t.subject)} <span style="font-weight:500; color:var(--text-secondary);">— ${esc(t.chapter)}</span></div>
+                            <div class="queue-checks">
+                                <span class="chk-badge ${t.lec?'ok':''}">${t.lec ? '✓' : '○'} Lecture</span>
+                                <span class="chk-badge ${t.dpp?'ok':''}">${t.dpp ? '✓' : '○'} DPP</span>
+                                <span class="chk-badge ${t.hw?'ok':''}">${t.hw ? '✓' : '○'} HW</span>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            // Recent Logs
+            const logEl = document.getElementById('log-list');
+            const allLogs = d.logs || [];
+            const filteredLogs = logMode === 'notes'
+                ? allLogs.filter(l => l.type === 'note' || String(l.text).includes('Note') || String(l.text).includes('Mock'))
+                : allLogs;
+
+            if (filteredLogs.length === 0) {
+                logEl.innerHTML = '<div class="empty-state" style="padding:14px;">No activity logs recorded yet.</div>';
+            } else {
+                logEl.innerHTML = filteredLogs.slice(0, 25).map(l => `
+                    <div class="log-item">
+                        <div>${esc(l.text)}</div>
+                        <div class="log-time">${esc(l.date)}</div>
+                    </div>`).join('');
+            }
+        }
+
+        /* Cloud / Local / Sample Data Loaders */
+        async function fetchCloudBin(binId, key, silent = false) {
+            const btn = document.getElementById('refresh-btn');
+            btn.disabled = true;
+            btn.classList.add('spinning');
+            setSyncStatus('Syncing from cloud...', 'warn');
+
+            try {
+                const tryFetch = async (hdrs) => fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, { headers: hdrs });
+                let res;
+                if (!key) {
+                    res = await tryFetch({});
+                } else {
+                    res = await tryFetch({ 'X-Access-Key': key });
+                    if (res.status === 401 || res.status === 403) {
+                        res = await tryFetch({ 'X-Master-Key': key });
+                    }
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                if (!json.record || !json.record.subjects) throw new Error('Invalid bin data format');
+
+                currentData = normalizeData(json.record);
+                currentSourceMode = 'cloud';
+                simulatedPaceOffset = 0;
+                const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                setSyncStatus(`Live Cloud · Synced ${nowTime}`, 'live');
+                document.getElementById('cloud-source-badge').textContent = `Connected: ${binId.slice(0, 8)}...`;
+                document.getElementById('cloud-source-badge').className = 'pill pill-success';
+                renderAll();
+                if (!silent) showCloudAlert('Synced live progress from JSONBin cloud.', 'ok');
+            } catch (err) {
+                setSyncStatus('Cloud sync failed', 'err');
+                if (!silent) showCloudAlert(`Could not load bin (${err.message}). Verify the Bin ID and Access Key.`, 'err');
+                if (!currentData) loadLocalData(false);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('spinning');
+            }
+        }
+
+        function connectAndLoadCloud() {
             const binId = document.getElementById('v-bin-id').value.trim();
             const key = document.getElementById('v-api-key').value.trim();
-            if (!binId || !key) {
-                loadLocalFallback();
+            if (!binId) {
+                showCloudAlert('Please enter a JSONBin Bin ID first.', 'err');
                 return;
             }
-            document.getElementById('last-sync-time').textContent = 'Syncing...';
-            try {
-                let res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
-                    headers: { 'X-Access-Key': key }
-                });
-                if (!res.ok) {
-                    res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
-                        headers: { 'X-Master-Key': key }
-                    });
-                }
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                if (data.record && data.record.subjects) {
-                    renderViewer(data.record);
-                    document.getElementById('last-sync-time').textContent = 'Last Sync: ' + new Date().toLocaleTimeString();
-                }
-            } catch (e) {
-                document.getElementById('last-sync-time').textContent = 'Sync failed';
-                alert('Failed to sync from JSONBin. Check Bin ID and Key.');
-            }
+            localStorage.setItem('bk_viewer_bin', binId);
+            if (key) localStorage.setItem('bk_viewer_key', key);
+            else localStorage.removeItem('bk_viewer_key');
+            fetchCloudBin(binId, key, false);
         }
 
-        function loadLocalFallback() {
+        function loadLocalData(notify = false) {
             const keys = ['backlogKillerV12', 'backlogKillerV11', 'backlogKillerV10', 'backlogKillerV9', 'backlogKillerV8'];
             for (const k of keys) {
                 const raw = localStorage.getItem(k);
                 if (raw) {
                     try {
-                        renderViewer(JSON.parse(raw));
-                        document.getElementById('last-sync-time').textContent = 'Loaded Local Data';
-                        return;
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.subjects) {
+                            currentData = normalizeData(parsed);
+                            currentSourceMode = 'local';
+                            simulatedPaceOffset = 0;
+                            setSyncStatus('Local Browser Data', 'live');
+                            document.getElementById('cloud-source-badge').textContent = 'Using Local Browser Data';
+                            document.getElementById('cloud-source-badge').className = 'pill pill-brand';
+                            renderAll();
+                            if (notify) showCloudAlert('Loaded progress stored on this device.', 'ok');
+                            return true;
+                        }
                     } catch (_) {}
                 }
             }
-            document.getElementById('v-subjects-container').innerHTML = '<div class="card">No cloud or local data found yet. Open the Editor to start!</div>';
+            if (notify) {
+                showCloudAlert('No local tracker data found on this browser. Showing sample preview instead.', 'info');
+            }
+            loadSampleData(false);
+            return false;
         }
 
-        function renderViewer(appData) {
-            const s = {
-                targetPace: 68.5, paceMode: 'net', lecHours: 2.0, playbackSpeed: 1.0,
-                dppHours: 0.5, defaultHwHours: 1.0, incomingLecPerWk: 18, incomingDppPerWk: 4, incomingHwPerWk: 18,
-                ...(appData.settings || {})
-            };
-            const effLec = s.lecHours / (s.playbackSpeed || 1);
-            let totalItems = 0, doneItems = 0, bLec = 0, bDpp = 0, bHw = 0, hwTime = 0, dtHwTime = 0;
+        function loadSampleData(notify = true) {
+            currentData = normalizeData(SAMPLE_DATA);
+            currentSourceMode = 'sample';
+            simulatedPaceOffset = 0;
+            setSyncStatus('Sample Preview (Connect Bin Below)', 'warn');
+            document.getElementById('cloud-source-badge').textContent = 'Sample Preview';
+            document.getElementById('cloud-source-badge').className = 'pill pill-neutral';
+            renderAll();
+            if (notify) showCloudAlert('Loaded sample preview data.', 'info');
+        }
 
-            const subBox = document.getElementById('v-subjects-container');
-            subBox.innerHTML = '';
-            const activeSubs = Object.keys(appData.subjects || {}).filter(k => appData.subjects[k].active);
+        function clearSavedCloud() {
+            localStorage.removeItem('bk_viewer_bin');
+            localStorage.removeItem('bk_viewer_key');
+            document.getElementById('v-bin-id').value = '';
+            document.getElementById('v-api-key').value = '';
+            showCloudAlert('Cleared saved cloud credentials from this browser.', 'info');
+            loadLocalData(false);
+        }
 
-            activeSubs.forEach(subName => {
-                const sub = appData.subjects[subName];
-                let rows = '';
-                (sub.chapters || []).forEach((ch, idx) => {
-                    const tH = ch.totalHw ?? ch.totalLec ?? 0;
-                    const dH = ch.doneHw ?? ch.doneLec ?? 0;
-                    totalItems += (ch.totalLec + ch.totalDpp + tH);
-                    doneItems += (ch.doneLec + ch.doneDpp + dH);
-                    const lB = Math.max(0, ch.totalLec - ch.doneLec);
-                    const dB = Math.max(0, ch.totalDpp - ch.doneDpp);
-                    const hB = Math.max(0, tH - dH);
-                    bLec += lB; bDpp += dB; bHw += hB;
-                    if (hB > 0) hwTime += hB * (sub.hwHours ?? (subName.toLowerCase().includes('phys') && !subName.toLowerCase().includes('chem') ? 0.5 : s.defaultHwHours));
-                    if (lB === 0 && dB === 0 && hB === 0) return;
-
-                    const isHub = appData.activeQuickHub && appData.activeQuickHub[subName] === idx;
-                    const num = ch.chNum || String(idx + 1).padStart(2, '0');
-                    rows += `
-                        <div class="chapter-row ${isHub ? 'active-hub' : ''}">
-                            <div style="font-weight:700; flex:1; min-width:150px;">
-                                ${isHub ? '<span style="font-size:0.7rem; background:var(--accent); color:#04131a; padding:2px 7px; border-radius:999px; font-weight:800; display:inline-block; margin-bottom:4px;">⚡ ACTIVE</span><br>' : ''}
-                                CH-${esc(num)}: ${esc(ch.name)}
-                            </div>
-                            <div class="data-segment-container">
-                                <div class="data-segment"><div class="seg-title">LEC</div><span class="badge ${lB>0?'badge-danger':'badge-success'}">${lB>0?lB+' Left':'Done'} (${ch.doneLec}/${ch.totalLec})</span></div>
-                                <div class="data-segment"><div class="seg-title">DPP</div><span class="badge ${dB>0?'badge-warning':'badge-success'}">${dB>0?dB+' Left':'Done'} (${ch.doneDpp}/${ch.totalDpp})</span></div>
-                                <div class="data-segment"><div class="seg-title">HW</div><span class="badge ${hB>0?'badge-warning':'badge-success'}">${hB>0?hB+' Left':'Done'} (${dH}/${tH})</span></div>
-                            </div>
-                        </div>`;
-                });
-                if (rows) {
-                    subBox.innerHTML += `<div class="subject-block" style="border-left-color:${esc(sub.color || 'var(--primary)')};"><div class="subject-header">${esc(subName)}</div>${rows}</div>`;
-                }
-            });
-
-            if (!subBox.innerHTML) subBox.innerHTML = '<div class="card" style="text-align:center; color:var(--success);">All chapters are 100% complete! 🎉</div>';
-
-            const dBox = document.getElementById('v-daily-container');
-            dBox.innerHTML = '';
-            (appData.dailyTasks || []).forEach(t => {
-                if (!t.linkedSub) {
-                    totalItems += 3;
-                    if (t.lec) doneItems++; else bLec++;
-                    if (t.dpp) doneItems++; else bDpp++;
-                    if (t.hw) doneItems++; else { bHw++; dtHwTime += s.defaultHwHours; }
-                }
-                const done = t.lec && t.dpp && t.hw;
-                dBox.innerHTML += `<div class="daily-task ${done?'completed':''}"><span><b>${esc(t.subject)}</b>: ${esc(t.chapter)}</span><span>${t.lec?'✅':'❌'} Lec ${t.dpp?'✅':'❌'} DPP ${t.hw?'✅':'❌'} HW</span></div>`;
-            });
-            if (!dBox.innerHTML) dBox.innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">No active tasks.</span>';
-
-            const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
-            document.getElementById('v-pct').textContent = pct + '%';
-            document.getElementById('v-progress').style.width = pct + '%';
-            document.getElementById('v-backlog-count').innerHTML = `
-                <span><span style="color:var(--danger);">${bLec}</span> <small>Lec</small></span>
-                <span><span style="color:var(--accent);">${bDpp}</span> <small>DPP</small></span>
-                <span><span style="color:var(--warning);">${bHw}</span> <small>HW</small></span>`;
-
-            const totalHrs = (bLec * effLec) + (bDpp * s.dppHours) + hwTime + dtHwTime;
-            document.getElementById('v-time').textContent = totalHrs.toFixed(1) + 'h';
-            document.getElementById('v-pace-sub').textContent = `Target Pace: ${s.targetPace} hrs/wk`;
-
-            let inHrs = 0;
-            if (s.paceMode === 'net') {
-                const subCnt = activeSubs.length || 1;
-                let inHw = 0;
-                activeSubs.forEach(n => { inHw += (s.incomingHwPerWk / subCnt) * (appData.subjects[n].hwHours ?? s.defaultHwHours); });
-                inHrs = (s.incomingLecPerWk * effLec) + (s.incomingDppPerWk * s.dppHours) + inHw;
-            }
-            const net = (Number(s.targetPace) || 68.5) - inHrs;
-            const dateEl = document.getElementById('v-date');
-            const weeksEl = document.getElementById('v-weeks');
-            if (totalHrs <= 0) {
-                dateEl.textContent = 'All Clean! 🎉';
-                weeksEl.textContent = '0 Weeks';
-            } else if (net <= 0) {
-                dateEl.textContent = 'Falling Behind ⚠️';
-                dateEl.style.color = 'var(--danger)';
-                weeksEl.textContent = '∞';
+        function refreshFromSource() {
+            const binId = document.getElementById('v-bin-id').value.trim();
+            const key = document.getElementById('v-api-key').value.trim();
+            if (binId && currentSourceMode === 'cloud') {
+                fetchCloudBin(binId, key, false);
+            } else if (binId) {
+                fetchCloudBin(binId, key, false);
             } else {
-                const wks = totalHrs / net;
-                const d = new Date();
-                d.setDate(d.getDate() + Math.ceil(wks * 7));
-                dateEl.textContent = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-                dateEl.style.color = 'var(--success)';
-                weeksEl.textContent = `${wks.toFixed(1)} Weeks`;
+                loadLocalData(true);
+                showToast('Refreshed view');
             }
-
-            const logs = appData.logs || [];
-            document.getElementById('v-logs-container').innerHTML = logs.length
-                ? logs.slice(0, 20).map(l => `<div style="margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:6px;"><div style="color:var(--text);">${esc(l.text)}</div><div style="font-size:0.75rem; opacity:0.7;">${esc(l.date)}</div></div>`).join('')
-                : 'No logs available.';
         }
 
+        function copySummaryReport() {
+            if (!currentData) return;
+            const pct = document.getElementById('overall-pct').textContent;
+            const lec = document.getElementById('rem-lec').textContent;
+            const dpp = document.getElementById('rem-dpp').textContent;
+            const hw = document.getElementById('rem-hw').textContent;
+            const date = document.getElementById('clearance-date').textContent;
+            const sub = document.getElementById('clearance-subtitle').textContent;
+            const text = `Study Progress Update\n• Completion: ${pct} (${document.getElementById('total-tasks-pill').textContent})\n• Pending: ${lec} Lectures, ${dpp} DPPs, ${hw} HWs\n• Est. Clearance: ${date}${sub ? ' — ' + sub : ''}`;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => showToast('Progress summary copied!')).catch(() => showToast('Could not access clipboard'));
+            } else {
+                showToast('Clipboard not supported in this browser');
+            }
+        }
+
+        /* Init */
         window.addEventListener('DOMContentLoaded', () => {
-            const p = new URLSearchParams(location.search);
-            const bin = p.get('bin') || localStorage.getItem('bk_cloud_bin') || '';
-            const key = p.get('key') || localStorage.getItem('bk_cloud_api') || '';
+            const savedTheme = localStorage.getItem('bk_viewer_theme') || 'dark';
+            applyTheme(savedTheme);
+
+            const params = new URLSearchParams(location.search);
+            const urlBin = params.get('bin');
+            const urlKey = params.get('key');
+
+            const bin = urlBin || localStorage.getItem('bk_viewer_bin') || localStorage.getItem('bk_cloud_bin') || '';
+            const key = urlKey || localStorage.getItem('bk_viewer_key') || localStorage.getItem('bk_cloud_api') || '';
+
             document.getElementById('v-bin-id').value = bin;
             document.getElementById('v-api-key').value = key;
-            if (bin && key) {
-                document.getElementById('config-card').classList.add('hidden');
-                fetchData();
+
+            if (bin) {
+                fetchCloudBin(bin, key, true);
             } else {
-                loadLocalFallback();
+                loadLocalData(false);
             }
         });
     </script>
