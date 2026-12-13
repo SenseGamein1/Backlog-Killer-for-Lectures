@@ -57,28 +57,26 @@ Choose whichever way works best for you — **no installation, Python, Node.js, 
 ## ✨ Features
 
 ### 1. Student Editor (`BacklogKiller.html`)
-* **📊 Global Diagnostics & Net Clearance Pace Engine**:
-  * Live completion `%`, subject-by-subject progress bars, and remaining **Lectures (`LEC`)**, **DPPs (`DPP`)**, and **Homework (`HW`)**.
+* **🎯 Exam Countdown & `jee-date-shift.txt`**:
+  * Live `Days / Hours / Mins / Secs` countdown banner driven by the plain-text [`jee-date-shift.txt`](jee-date-shift.txt) config file (`DATE`, `TIME`, `SESSION`, `SHIFT`, `TITLE`).
+* **📊 Compact Course Progress & Net Clearance Pace Engine**:
+  * High-contrast glowing linear progress bar with 25% milestone ticks, remaining **Lectures (`LEC`)**, **DPPs (`DPP`)**, and **Homework (`HW`)** chips, plus **Compact Circular Subject Rings** positioned directly below Overall Progress on phone view.
   * **Live Batch Mode**: Subtracts ongoing weekly live classes (`incoming hrs/wk`) from your study pace so you see your *true net backlog reduction* and exact **Clearance Target Date** (plus exact `+hrs/wk` needed if falling behind).
   * **Self-Paced Mode**: Ideal after syllabus completion or during revision sprints.
-  * Configurable lecture length, playback speed (`0.5x–3.0x`), DPP/HW durations, and custom weekly study hour targets.
 * **⚡ Quick Subjects Hub**:
-  * Side-by-side active subject cards with chapter selector dropdowns, threat-level borders, `-` / `+` steppers, **Edit** modal, **Max Out**, and **Auto +N All Subjects** preset.
-* **📅 Smart Focus & Today's Live Queue**:
-  * Automatically highlights your **Quick Win** (chapter closest to 100%) and **Biggest Bottleneck** (highest pending hours).
-  * Queue tasks linked directly to chapters (ticking them updates chapter progress automatically) or standalone tasks like Mock Tests and Revision.
+  * Side-by-side active subject cards with chapter selector dropdowns, Smart Focus (**Quick Win** & **Biggest Bottleneck**), `-` / `+` steppers, **Edit** modal, **Max Out**, and **Auto +N Classes** preset.
 * **⏱️ Built-in Focus Timer, Streaks & Logs**:
-  * `25m` / `50m` / `90m` / `2h Lec` focus timer with completion chime, daily cleared count, consecutive-day streak pill, and tagged logs (`Note`, `Mock Test`, `Milestone`, `Focus`).
+  * `25m` / `50m` / `90m` / `2h` focus timer, daily cleared count, consecutive-day streak pill, and filterable notes (`Note`, `Mock Test`, `Milestone`).
 * **⚙️ Full Subject & Chapter Customization**:
-  * Add, rename, recolor, pause, or delete subjects; load starter templates (**JEE PCM**, **JEE 5-Subject**, **NEET**, **Custom**); search & filter chapters (*Pending*, *High Priority*, *All*); and store chapter notes.
+  * Add, rename, recolor, pause, or delete subjects; load starter templates (**JEE PCM**, **NEET**); search & filter chapters (*Pending*, *🔥 High Priority*, *All*); and store chapter notes.
 * **↩️ History, Themes & Portable Backups**:
-  * Full **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`), 5 themes (*Midnight Violet*, *AMOLED Black*, *Emerald Focus*, *Warm Sunset*, *Clean Light*), `.json` file export/import, and UTF-8 safe Base64 backup strings.
+  * Full **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`), lightweight satin Dark & Light themes (zero mobile blur lag), `.json` file export/import, and UTF-8 safe Base64 backup strings.
 
 ### 2. Parent / Mentor Viewer (`viewer.html`)
 * **Strict Read-Only View**: Zero edit controls or editor redirects—safe for parents and mentors to inspect anytime.
-* **Interactive Forecast Scenarios**: Preview how `+1 hr/day` or `+2 hrs/day` changes the estimated completion date without altering saved settings.
-* **Android Chrome Optimized**: Crisp Dark & Light themes, `16px` inputs (no auto-zoom), `40px+` touch targets, and zero horizontal scrolling.
-* **Shareable Summary & Bottom Cloud Panel**: One-tap WhatsApp-ready **Share Summary** button, with the **Connect a Cloud Bin** panel neatly placed at the very bottom.
+* **Exam Journey Timeline & Interactive Scenarios**: Live countdown + `Today → Clearance → Exam Day` timeline bar, subject workload mix bar, `+1h/day` / `+2h/day` pace previews, and 7-day momentum sparkbars.
+* **Tap-to-Filter Subject Rings & Phone-First Order**: Compact circular subject rings sit directly under Overall Course Progress on phones so parents get the full picture in seconds without scrolling fatigue.
+* **Bottom Cloud Panel**: One-tap **Share Summary** button, with **Connect a Cloud Bin** placed neatly at the lowermost section.
 
 ---
 

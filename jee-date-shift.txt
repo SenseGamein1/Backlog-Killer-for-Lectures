@@ -1,0 +1,8 @@
+# Exam Date & Shift Configuration (Edit anytime for both Editor & Viewer)
+# Leave DATE as YYYY-MM-DD and TIME as HH:MM (24-hour IST)
+
+DATE=2027-01-21
+TIME=09:00
+SESSION=Session 1
+SHIFT=Shift 1
+TITLE=JEE Main 2027
