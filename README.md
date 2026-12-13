@@ -91,6 +91,26 @@ Choose whichever way works best for you — **no installation, Python, Node.js, 
 
 ---
 
+## 🌐 Hosting Your Own Personal Site on Netlify (No Re-Entering Keys)
+
+If you want a private URL for parents (`https://your-site.netlify.app/`) that loads live data automatically without sharing `?bin=` parameters or re-typing keys on every device:
+
+1. Create a folder (e.g. `NetlifyUpload/`) and copy in `viewer.html` **(rename it to `index.html`)**, `BacklogKiller.html` **(rename it to `editor.html`)**, and [`jee-date-shift.txt`](jee-date-shift.txt).
+2. Edit `jee-date-shift.txt` with your target exam `DATE`, `TIME`, `SESSION`, `SHIFT`, and `TITLE` whenever your exam schedule updates.
+3. Add a `_headers` file so search engines do not index your personal study tracker:
+   ```text
+   /*
+     X-Robots-Tag: noindex
+   ```
+4. *(Optional — Private Deploys Only)* If you are hosting directly via **[Netlify Drop](https://app.netlify.com/drop)** (not a public GitHub repo!), you can bookmark your **Share Viewer** link (`https://your-site.netlify.app/?bin=YOUR_BIN_ID&key=YOUR_READ_ONLY_KEY`) **or** ask AI / edit your private local copy to pre-fill your own JSONBin `BIN_ID`, `READ_ONLY_KEY` (in `index.html`), and `MASTER_KEY` (in `editor.html`) so both pages auto-sync seamlessly across devices.
+5. Drag and drop your folder onto Netlify Drop:
+   * **`/` (`index.html`)** → Read-only live dashboard for parents/mentors (no editor links).
+   * **`/editor.html`** → Your private editor URL to log lectures, DPPs, and notes.
+
+> **Security note:** Never push `MASTER_KEY` or personal API keys to a public GitHub repository. Either connect keys via the UI (`localStorage`) or deploy private builds locally using Netlify Drop.
+
+---
+
 ## ⌨️ Keyboard Shortcuts (Editor)
 
 | Shortcut | Action |
